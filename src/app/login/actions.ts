@@ -15,11 +15,15 @@ export type AuthState = {
 
 const NOT_CONFIGURED = "Login ist noch nicht verbunden (Supabase-Keys fehlen).";
 
-async function sendCode(email: string) {
+async function sendCode(email: string, next = "/members") {
   const supabase = await createClient();
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true },
+    options: {
+      shouldCreateUser: true,
+      emailRedirectTo: `${site}/auth/callback?next=${encodeURIComponent(next)}`,
+    },
   });
   return error;
 }
@@ -43,7 +47,7 @@ export async function requestLoginCode(_: AuthState, form: FormData): Promise<Au
     };
   }
 
-  const error = await sendCode(email);
+  const error = await sendCode(email, next);
   if (error) return { step: "email", email, next, error: "Code konnte nicht gesendet werden. Versuch es in einer Minute nochmals." };
   return { step: "code", email, next };
 }

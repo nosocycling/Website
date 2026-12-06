@@ -24,6 +24,15 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
 }
 
 async function LoginWithNext({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
-  const { next } = await searchParams;
-  return <LoginForm next={typeof next === "string" ? next : undefined} />;
+  const { next, error } = await searchParams;
+  return (
+    <>
+      {error === "link" && (
+        <p role="alert" className="border-l-4 border-red-500 pl-3 text-sm">
+          Der Login-Link hat nicht funktioniert oder ist abgelaufen. Fordere einfach einen neuen an.
+        </p>
+      )}
+      <LoginForm next={typeof next === "string" ? next : undefined} />
+    </>
+  );
 }

@@ -47,7 +47,8 @@ function CodeForm({ state }: { state: AuthState }) {
   return (
     <form action={action} className="flex flex-col gap-5">
       <p>
-        Wir haben dir einen Code an <strong>{state.email}</strong> geschickt. Schau auch im Spam-Ordner.
+        Wir haben dir eine Mail an <strong>{state.email}</strong> geschickt. Klick auf den Link darin (im selben
+        Browser) oder gib den Code aus der Mail hier ein. Schau auch im Spam-Ordner.
       </p>
       <input type="hidden" name="email" value={state.email ?? ""} />
       <input type="hidden" name="next" value={state.next ?? ""} />
