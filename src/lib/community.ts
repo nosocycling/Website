@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { io } from "next/cache";
 import { createAdminClient } from "./supabase/admin";
 import { createClient } from "./supabase/server";
 
@@ -65,6 +66,7 @@ export async function getOrderWindows() {
     .select("id, name, opens_at, closes_at, note")
     .order("opens_at", { ascending: true });
   const windows = (data ?? []) as OrderWindow[];
+  await io(); // the current time must be read per request, not at build time
   const now = Date.now();
   const open = windows.find((w) => Date.parse(w.opens_at) <= now && now < Date.parse(w.closes_at)) ?? null;
   const next = windows.find((w) => Date.parse(w.opens_at) > now) ?? null;
