@@ -36,7 +36,11 @@ export async function requestLoginCode(_: AuthState, form: FormData): Promise<Au
   if (!email) return { step: "email", error: "Bitte gib eine gültige E-Mail ein.", next };
 
   const admin = createAdminClient();
-  const { data: member } = await admin.from("members").select("id").eq("email", email).maybeSingle();
+  const { data: member, error: dbError } = await admin.from("members").select("id").eq("email", email).maybeSingle();
+  if (dbError) {
+    console.error("members lookup failed", dbError);
+    return { step: "email", email, next, error: "Datenbank nicht erreichbar. Bitte versuch es später nochmals." };
+  }
   if (!member) {
     return {
       step: "email",
