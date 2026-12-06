@@ -4,6 +4,8 @@ import { useActionState, useState } from "react";
 import {
   createAccessCode,
   createOrderWindow,
+  createReward,
+  createRide,
   inviteFriend,
   submitOrder,
   type FormState,
@@ -175,6 +177,43 @@ export function OrderWindowForm() {
       <ErrorText>{state.error}</ErrorText>
       {state.ok && <p className="border-2 border-[var(--accent)] p-3">Fenster „{state.ok}“ gespeichert.</p>}
       <Button pending={pending}>Fenster anlegen</Button>
+    </form>
+  );
+}
+
+export function RideForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(createRide, {});
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <Field label="Titel (z.B. Sunday Coffee Ride)" name="title" required />
+      <div className="grid grid-cols-2 gap-4">
+        <Field label="Datum" name="date" type="date" required />
+        <Field label="Startzeit" name="time" type="time" defaultValue="08:30" required />
+      </div>
+      <Field label="Treffpunkt" name="meeting_point" required />
+      <div className="grid grid-cols-2 gap-4">
+        <Field label="Distanz (km)" name="distance_km" type="number" />
+        <Field label="Tempo (z.B. 28 km/h, no drop)" name="pace" />
+      </div>
+      <Field label="Link zur Route (optional)" name="link" type="url" />
+      <Field label="Hinweis (optional)" name="note" />
+      <ErrorText>{state.error}</ErrorText>
+      {state.ok && <p className="border-2 border-[var(--accent)] p-3">Ride „{state.ok}“ ist online.</p>}
+      <Button pending={pending}>Ride eintragen</Button>
+    </form>
+  );
+}
+
+export function RewardForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(createReward, {});
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <Field label="Belohnung (z.B. NOSO Bottle Special Edition)" name="name" required />
+      <Field label="Benötigte Punkte" name="points_needed" type="number" defaultValue={5} required />
+      <Field label="Beschreibung (optional)" name="description" />
+      <ErrorText>{state.error}</ErrorText>
+      {state.ok && <p className="border-2 border-[var(--accent)] p-3">„{state.ok}“ gespeichert.</p>}
+      <Button pending={pending}>Belohnung anlegen</Button>
     </form>
   );
 }

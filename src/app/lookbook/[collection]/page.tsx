@@ -55,7 +55,7 @@ export default async function CollectionPage(props: PageProps<"/lookbook/[collec
           ))}
         </div>
         <Link
-          href="/kit-builder"
+          href="/members/kit-builder"
           className="mt-10 inline-block rounded-full bg-[var(--accent)] px-7 py-3 font-bold uppercase tracking-wide text-black hover:opacity-80"
         >
           Kit zusammenstellen →

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { allProducts } from "@/data/collections";
-import { getOrderWindows, normalizeEmail, requireMember, type OrderItem } from "@/lib/community";
+import { getOrderWindows, getPointsAndRewards, normalizeEmail, requireMember, type OrderItem } from "@/lib/community";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type FormState = { ok?: string; error?: string };
@@ -121,6 +121,70 @@ export async function setOrderStatus(form: FormData) {
   revalidatePath("/members/admin");
 }
 
+/** A member redeems a reward once they have enough points. */
+export async function claimReward(form: FormData) {
+  const member = await requireMember();
+  const rewardId = String(form.get("reward_id") ?? "");
+  const { points, rewards, claimed } = await getPointsAndRewards(member.id);
+  const reward = rewards.find((r) => r.id === rewardId);
+  if (!reward || claimed.has(reward.id) || points < reward.points_needed) return;
+  await createAdminClient().from("reward_claims").insert({ member_id: member.id, reward_id: reward.id });
+  revalidatePath("/members");
+}
+
+export async function createRide(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const title = String(form.get("title") ?? "").trim();
+  const meetingPoint = String(form.get("meeting_point") ?? "").trim();
+  const startsAt = zurichDateTime(form.get("date"), form.get("time"));
+  if (!title || !meetingPoint || !startsAt) return { error: "Titel, Datum, Zeit und Treffpunkt ausfüllen." };
+  const distance = Number(form.get("distance_km"));
+  const { error } = await createAdminClient().from("rides").insert({
+    title,
+    meeting_point: meetingPoint,
+    starts_at: startsAt,
+    distance_km: Number.isFinite(distance) && distance > 0 ? Math.round(distance) : null,
+    pace: String(form.get("pace") ?? "").trim() || null,
+    link: String(form.get("link") ?? "").trim() || null,
+    note: String(form.get("note") ?? "").trim() || null,
+  });
+  if (error) return { error: "Fehler beim Speichern." };
+  revalidatePath("/rides");
+  revalidatePath("/members/admin");
+  return { ok: title };
+}
+
+export async function deleteRide(form: FormData) {
+  await requireAdmin();
+  await createAdminClient().from("rides").delete().eq("id", String(form.get("id") ?? ""));
+  revalidatePath("/rides");
+  revalidatePath("/members/admin");
+}
+
+export async function createReward(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const name = String(form.get("name") ?? "").trim();
+  const points = Number(form.get("points_needed"));
+  if (!name || !Number.isInteger(points) || points < 1) return { error: "Name und Punkte (ganze Zahl) ausfüllen." };
+  const { error } = await createAdminClient().from("rewards").insert({
+    name,
+    points_needed: points,
+    description: String(form.get("description") ?? "").trim() || null,
+  });
+  if (error) return { error: "Fehler beim Speichern." };
+  revalidatePath("/members", "layout");
+  return { ok: name };
+}
+
+export async function setClaimStatus(form: FormData) {
+  await requireAdmin();
+  await createAdminClient()
+    .from("reward_claims")
+    .update({ status: String(form.get("status") ?? "offen") })
+    .eq("id", String(form.get("id") ?? ""));
+  revalidatePath("/members/admin");
+}
+
 function randomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let out = "NOSO-";
@@ -130,11 +194,19 @@ function randomCode() {
 
 /** "2027-03-01" (date input) -> ISO at midnight Zurich time. */
 function zurichDate(raw: FormDataEntryValue | null) {
-  const value = String(raw ?? "");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const utcGuess = new Date(`${value}T00:00:00Z`);
+  return zurichDateTime(raw, "00:00");
+}
+
+/** Date + "08:30" (Zurich local time) -> ISO timestamp. */
+function zurichDateTime(rawDate: FormDataEntryValue | null, rawTime: FormDataEntryValue | null) {
+  const value = String(rawDate ?? "");
+  const time = String(rawTime ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !/^\d{2}:\d{2}$/.test(time)) return null;
+  const utcGuess = new Date(`${value}T${time}:00Z`);
+  // Zurich is UTC+1 or UTC+2: find the offset at that moment and shift back.
   const zurichHour = Number(
     new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Zurich" }).format(utcGuess),
   );
-  return new Date(utcGuess.getTime() - zurichHour * 3_600_000).toISOString();
+  const offset = (zurichHour - utcGuess.getUTCHours() + 24) % 24;
+  return new Date(utcGuess.getTime() - offset * 3_600_000).toISOString();
 }

@@ -2,8 +2,7 @@ import Link from "next/link";
 
 export const navLinks = [
   { href: "/lookbook", label: "Lookbook" },
-  { href: "/kit-builder", label: "Kit Builder" },
-  { href: "/community", label: "Community" },
+  { href: "/rides", label: "Rides" },
   { href: "/faq", label: "FAQ" },
 ];
 
@@ -21,7 +20,7 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <Link href="/login" className="text-foreground/70 transition hover:text-foreground">Login</Link>
+          <Link href="/members" className="text-foreground/70 transition hover:text-foreground">Members</Link>
           <Link href="/join" className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-black transition hover:opacity-80">Join</Link>
         </nav>
       </div>

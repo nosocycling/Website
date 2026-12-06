@@ -4,10 +4,11 @@ import { Suspense } from "react";
 import { InviteForm } from "@/components/community/member-forms";
 import { NotConfigured, PageShell } from "@/components/community/ui";
 import { allProducts } from "@/data/collections";
-import { formatDate, getOrderWindows, requireMember } from "@/lib/community";
+import { formatDate, getOrderWindows, getPointsAndRewards, requireMember } from "@/lib/community";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { signOut } from "../login/actions";
+import { claimReward } from "./actions";
 
 export const metadata: Metadata = { title: "Members" };
 
@@ -27,7 +28,10 @@ export default function MembersPage() {
 
 async function Dashboard() {
   const member = await requireMember();
-  const { open, next } = await getOrderWindows();
+  const [{ open, next }, { points, rewards, claimed }] = await Promise.all([
+    getOrderWindows(),
+    getPointsAndRewards(member.id),
+  ]);
   const { data: orders } = await createAdminClient()
     .from("order_requests")
     .select("id, items, status, created_at")
@@ -93,6 +97,47 @@ async function Dashboard() {
           Community holen. Sie kann sich danach mit ihrer E-Mail einloggen und bestellen.
         </p>
         <InviteForm invitesLeft={member.invites_left} siteUrl={siteUrl} />
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-2xl font-black uppercase">Deine Punkte: {points}</h2>
+        <p className="opacity-70">
+          Für jede Person, die du einlädst und die sich einloggt, bekommst du 1 Punkt. Mit genug Punkten schaltest du
+          Sachen frei.
+        </p>
+        <ul className="flex flex-col gap-3">
+          {rewards.map((r) => {
+            const status = claimed.get(r.id);
+            const unlocked = points >= r.points_needed;
+            return (
+              <li key={r.id} className="flex flex-col gap-3 border border-current/30 p-4">
+                <div className="flex items-baseline justify-between gap-4">
+                  <p className="font-bold uppercase">{r.name}</p>
+                  <p className="text-sm opacity-60">
+                    {Math.min(points, r.points_needed)}/{r.points_needed}
+                  </p>
+                </div>
+                {r.description && <p className="text-sm opacity-60">{r.description}</p>}
+                <div className="h-1.5 w-full bg-current/10">
+                  <div
+                    className="h-full bg-[var(--accent)]"
+                    style={{ width: `${Math.min(100, (points / r.points_needed) * 100)}%` }}
+                  />
+                </div>
+                {status ? (
+                  <p className="text-sm">{status === "versendet" ? "Ist unterwegs zu dir." : "Eingelöst, wir melden uns."}</p>
+                ) : unlocked ? (
+                  <form action={claimReward}>
+                    <input type="hidden" name="reward_id" value={r.id} />
+                    <button className="bg-[var(--accent)] px-5 py-2 text-sm font-black uppercase tracking-widest text-black">
+                      Einlösen
+                    </button>
+                  </form>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <div className="flex gap-6 text-sm">

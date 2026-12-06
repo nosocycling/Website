@@ -33,7 +33,7 @@ async function Order({ searchParams }: Pick<PageProps<"/members/order">, "search
           Gerade ist kein Bestellfenster offen.
           {next && ` Das nächste („${next.name}“) öffnet am ${formatDate(next.opens_at)}.`}
         </p>
-        <Link href="/kit-builder" className="underline">
+        <Link href="/members/kit-builder" className="underline">
           Kit schon mal zusammenstellen
         </Link>
       </div>

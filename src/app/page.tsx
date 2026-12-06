@@ -28,7 +28,7 @@ export default function Home() {
             <Link href="/lookbook" className="rounded-full bg-[var(--accent)] px-7 py-3 font-bold uppercase tracking-wide text-black hover:opacity-80">
               Lookbook ansehen
             </Link>
-            <Link href="/community" className="rounded-full border border-foreground/30 px-7 py-3 font-bold uppercase tracking-wide hover:border-foreground">
+            <Link href="/rides" className="rounded-full border border-foreground/30 px-7 py-3 font-bold uppercase tracking-wide hover:border-foreground">
               Wie komme ich rein?
             </Link>
           </div>
