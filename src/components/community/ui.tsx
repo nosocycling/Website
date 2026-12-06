@@ -10,7 +10,7 @@ export function Field({
       {label}
       <input
         {...props}
-        className={`border-b-2 border-current bg-transparent py-3 text-lg font-normal normal-case tracking-normal outline-none placeholder:opacity-30 focus:border-[#d4ff3a] ${className}`}
+        className={`border-b-2 border-current bg-transparent py-3 text-lg font-normal normal-case tracking-normal outline-none placeholder:opacity-30 focus:border-[var(--accent)] ${className}`}
       />
     </label>
   );
@@ -21,7 +21,7 @@ export function Button({ children, pending }: { children: ReactNode; pending?: b
     <button
       type="submit"
       disabled={pending}
-      className="bg-foreground px-6 py-4 text-sm font-black uppercase tracking-widest text-background transition hover:bg-[#d4ff3a] hover:text-black disabled:opacity-50"
+      className="bg-foreground px-6 py-4 text-sm font-black uppercase tracking-widest text-background transition hover:bg-[var(--accent)] hover:text-black disabled:opacity-50"
     >
       {pending ? "…" : children}
     </button>

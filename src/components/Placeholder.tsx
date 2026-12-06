@@ -22,7 +22,7 @@ export function ImagePlaceholder({
       className={`relative flex items-end overflow-hidden ${className}`}
       style={{ background: `linear-gradient(135deg, ${color}, #0a0a0a 140%)` }}
     >
-      <span className="m-3 rounded bg-black/60 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-white/80">
+      <span className="m-3 rounded bg-background/60 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-foreground/80">
         Bild folgt · {label}
       </span>
     </div>

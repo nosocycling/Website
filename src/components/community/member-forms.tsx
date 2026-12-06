@@ -25,7 +25,7 @@ export function InviteForm({ invitesLeft, siteUrl }: { invitesLeft: number; site
         <Button pending={pending}>Einladen</Button>
       </form>
       {state.ok && (
-        <div className="flex flex-col gap-3 border-2 border-[#d4ff3a] p-4 text-sm">
+        <div className="flex flex-col gap-3 border-2 border-[var(--accent)] p-4 text-sm">
           <p>
             <strong>{state.ok}</strong> ist jetzt freigeschaltet. Schick ihr/ihm kurz den Link:
           </p>
@@ -58,7 +58,7 @@ export function OrderForm({ products, initialIds }: { products: ProductOption[];
   );
   const [adding, setAdding] = useState("");
 
-  if (state.ok) return <p className="border-2 border-[#d4ff3a] p-4">{state.ok}</p>;
+  if (state.ok) return <p className="border-2 border-[var(--accent)] p-4">{state.ok}</p>;
 
   const update = (i: number, patch: Partial<Line>) =>
     setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
@@ -153,7 +153,7 @@ export function AccessCodeForm() {
       </div>
       <ErrorText>{state.error}</ErrorText>
       {state.ok && (
-        <p className="border-2 border-[#d4ff3a] p-3">
+        <p className="border-2 border-[var(--accent)] p-3">
           Neuer Code: <strong className="tracking-widest">{state.ok}</strong>
         </p>
       )}
@@ -173,7 +173,7 @@ export function OrderWindowForm() {
       </div>
       <Field label="Hinweis (optional)" name="note" />
       <ErrorText>{state.error}</ErrorText>
-      {state.ok && <p className="border-2 border-[#d4ff3a] p-3">Fenster „{state.ok}“ gespeichert.</p>}
+      {state.ok && <p className="border-2 border-[var(--accent)] p-3">Fenster „{state.ok}“ gespeichert.</p>}
       <Button pending={pending}>Fenster anlegen</Button>
     </form>
   );

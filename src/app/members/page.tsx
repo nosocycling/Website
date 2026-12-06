@@ -46,13 +46,13 @@ async function Dashboard() {
         {open ? (
           <>
             <p>
-              <span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#d4ff3a]" />
+              <span className="mr-2 inline-block h-2 w-2 rounded-full bg-[var(--accent)]" />
               <strong>{open.name}</strong> ist offen bis {formatDate(open.closes_at)}.
             </p>
             {open.note && <p className="text-sm opacity-60">{open.note}</p>}
             <Link
               href="/members/order"
-              className="self-start bg-[#d4ff3a] px-6 py-4 text-sm font-black uppercase tracking-widest text-black"
+              className="self-start bg-[var(--accent)] px-6 py-4 text-sm font-black uppercase tracking-widest text-black"
             >
               Jetzt bestellen
             </Link>

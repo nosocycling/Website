@@ -11,7 +11,7 @@ const steps = [
 export default function Home() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-white/10">
+      <section className="relative overflow-hidden border-b border-foreground/10">
         <div className="mx-auto max-w-6xl px-5 py-24 sm:py-36">
           <PlaceholderBadge label="Platzhalter-Text" />
           <h1 className="mt-6 text-6xl font-black uppercase leading-[0.85] tracking-tighter sm:text-9xl">
@@ -21,14 +21,14 @@ export default function Home() {
             <br />
             For riders.
           </h1>
-          <p className="mt-8 max-w-xl text-lg text-white/70">
+          <p className="mt-8 max-w-xl text-lg text-foreground/70">
             NOSO ist eine Community-Brand. Unser Kit kannst du nur bestellen, wenn du Teil der Community bist.
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
             <Link href="/lookbook" className="rounded-full bg-[var(--accent)] px-7 py-3 font-bold uppercase tracking-wide text-black hover:opacity-80">
               Lookbook ansehen
             </Link>
-            <Link href="/community" className="rounded-full border border-white/30 px-7 py-3 font-bold uppercase tracking-wide hover:border-white">
+            <Link href="/community" className="rounded-full border border-foreground/30 px-7 py-3 font-bold uppercase tracking-wide hover:border-foreground">
               Wie komme ich rein?
             </Link>
           </div>
@@ -36,27 +36,27 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-20">
-        <h2 className="text-sm font-bold uppercase tracking-widest text-white/50">Kollektionen</h2>
+        <h2 className="text-sm font-bold uppercase tracking-widest text-foreground/50">Kollektionen</h2>
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           {collections.map((c) => (
             <Link key={c.slug} href={`/lookbook/${c.slug}`} className="group block">
               <ImagePlaceholder color={c.accent} label={`${c.name} Key Visual`} className="aspect-[4/5] rounded-2xl transition group-hover:scale-[0.98]" />
               <div className="mt-4 flex items-baseline justify-between">
                 <h3 className="text-3xl font-black uppercase tracking-tighter">{c.name}</h3>
-                <span className="text-sm text-white/50">{c.season}</span>
+                <span className="text-sm text-foreground/50">{c.season}</span>
               </div>
             </Link>
           ))}
         </div>
       </section>
 
-      <section className="border-y border-white/10 bg-white/[0.03]">
+      <section className="border-y border-foreground/10 bg-foreground/[0.03]">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:grid-cols-3">
           {steps.map((s) => (
             <div key={s.n}>
               <span className="font-mono text-[var(--accent)]">{s.n}</span>
               <h3 className="mt-2 text-2xl font-black uppercase tracking-tighter">{s.title}</h3>
-              <p className="mt-2 text-white/60">{s.text}</p>
+              <p className="mt-2 text-foreground/60">{s.text}</p>
             </div>
           ))}
         </div>

@@ -30,6 +30,7 @@ export function normalizeEmail(raw: FormDataEntryValue | null) {
 
 /** The logged-in member, or null. Links the auth user to the member row on first login. */
 export async function getCurrentMember(): Promise<Member | null> {
+  await io(); // session checks compare token expiry with the current time
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;

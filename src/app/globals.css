@@ -2,9 +2,9 @@
 
 :root {
   /* PLATZHALTER: Markenfarben mit Tim abstimmen */
-  --background: #0a0a0a;
-  --foreground: #f5f5f5;
-  --accent: #d4ff3a;
+  --background: #ffffff;
+  --foreground: #111111;
+  --accent: #f15374;
 }
 
 @theme inline {

@@ -47,12 +47,12 @@ export const collections: Collection[] = [
     tagline: "Platzhalter: Kurzer Slogan zur Kollektion.",
     story:
       "Platzhalter: Hier steht die Geschichte hinter der Kollektion. Wo wurde geshootet, was hat euch inspiriert, für welche Rides ist sie gemacht?",
-    accent: "#d4ff3a",
+    accent: "var(--accent)",
     products: [
-      { id: "d1-jersey", name: "Platzhalter Jersey", category: "jersey", description: "Platzhalter: Material, Schnitt, Details.", sizes: SIZES, color: "#d4ff3a" },
+      { id: "d1-jersey", name: "Platzhalter Jersey", category: "jersey", description: "Platzhalter: Material, Schnitt, Details.", sizes: SIZES, color: "var(--accent)" },
       { id: "d1-bib", name: "Platzhalter Bib", category: "bib", description: "Platzhalter: Polster, Träger, Länge.", sizes: SIZES, color: "#1c1c1c" },
       { id: "d1-gilet", name: "Platzhalter Gilet", category: "gilet", description: "Platzhalter: Windschutz, Packmass.", sizes: SIZES, color: "#4a4a4a" },
-      { id: "d1-socks", name: "Platzhalter Socken", category: "socks", description: "Platzhalter: Höhe, Material.", sizes: ["S/M", "L/XL"], color: "#d4ff3a" },
+      { id: "d1-socks", name: "Platzhalter Socken", category: "socks", description: "Platzhalter: Höhe, Material.", sizes: ["S/M", "L/XL"], color: "var(--accent)" },
     ],
     shootPhotos: [
       { caption: "Platzhalter: Shooting-Foto 1" },
