@@ -438,6 +438,9 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
   let panning: { x: number; y: number; px: number; py: number } | null = null;
   let peel: Sheet | null = null;
   let offY = 0; // grab point → fold anchor
+  type PeelPose = { gy: number; depth: number; dy: number };
+  let peelAim: PeelPose | null = null; // where the hover lift wants to be
+  let peelNow: PeelPose = { gy: 0, depth: 0, dy: 0 }; // where it is
 
   const onPage = (p: THREE.Vector3) => Math.abs(p.y) <= H / 2 + PAD && Math.abs(p.x) <= W + PAD;
   const clampY = (y: number) => THREE.MathUtils.clamp(y, -H / 2, H / 2);
@@ -535,15 +538,20 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
     if (want && p) {
       const side: 1 | -1 = p.x > 0 ? 1 : -1;
       const gy = clampY(p.y);
-      if (want !== peel || !want.curl) want.curl = { gx: W, gy, px: W, py: gy, side };
-      else want.curl.gy = gy;
-      // lift the edge towards the pointer, more at the corners
+      if (want !== peel || !want.curl) {
+        want.curl = { gx: W, gy, px: W, py: gy, side };
+        want.curlAnim = null;
+        peelNow = { gy, depth: 0, dy: 0 };
+      }
+      // the edge lifts a little where the pointer is, a touch more at the corners;
+      // the loop eases towards this, so the paper never jumps
       const corner = Math.abs(gy) / (H / 2);
-      const tx = W - 0.045 * W - Math.max(0, side * p.x - W * 0.86) * 0.15;
-      const ty = gy - Math.sign(gy) * corner * corner * 0.035 * H;
-      curlTo(want, tx, ty, 420);
+      const depth = 0.04 * W + Math.min(0.02 * W, Math.max(0, side * p.x - W * 0.86) * 0.15);
+      const dy = -Math.sign(gy) * corner * corner * depth * Math.tan(THREE.MathUtils.degToRad(18));
+      peelAim = { gy, depth, dy };
     }
     peel = want;
+    if (!peel) peelAim = null;
   }
 
   function onUp(e: PointerEvent) {
@@ -649,6 +657,21 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
           s.curlAnim = null;
           A.end?.();
         }
+        continue;
+      }
+      if (s === peel && peelAim && s.curl && !drag) {
+        // hover lift: ease where the paper is held, how deep and how much it leans
+        const f = 1 - Math.exp(-dt * 9);
+        peelNow.gy += (peelAim.gy - peelNow.gy) * f;
+        peelNow.depth += (peelAim.depth - peelNow.depth) * f;
+        peelNow.dy += (peelAim.dy - peelNow.dy) * f;
+        s.curl.gx = W;
+        s.curl.gy = peelNow.gy;
+        s.curl.px = W - peelNow.depth;
+        s.curl.py = peelNow.gy + peelNow.dy;
+        pose(s);
+        moving = true;
+        for (const m of s.meshes) m.castShadow = true;
         continue;
       }
       if (drag?.sheet === s) {
