@@ -42,7 +42,10 @@
   textarea { width: 100%; height: 150px; background: #1a1a1a; color: #ddd; border: 1px solid #333; border-radius: 8px; padding: 8px; font: 11px/1.45 ui-monospace, monospace; resize: vertical; }
 </style>
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
 </script>
 </head>
 <body>
@@ -106,6 +109,8 @@
 
 <script type="module">
 import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { buildColumn, R, BAND0, BAND1 } from "./column-model.js";
 
 const $ = (id) => document.getElementById(id);
 const frame = $("frame"), stage = $("stage");
@@ -228,22 +233,15 @@ for (const [x, zz] of [[-3.3, 4], [-3.3, 6.5], [-3.3, -3]]) { const b = box(0.2,
 box(1.8, 0.45, 0.5, clay(0xb0b0ac), 2.6, 0.45, -4.5);
 
 /* ---------- the advertising column (Litfasssäule) ---------- */
-const column = new THREE.Group(); scene.add(column);
-const colMats = [];
-const stone = clay(0x9c9a94, 0.9), metal = new THREE.MeshStandardMaterial({ color: 0x3f4a44, roughness: 0.45, metalness: 0.35 });
-const R = 0.62, BAND0 = 0.42, BAND1 = 2.92;
-function lathe(points, mat, segs = 72) { const m = add(new THREE.Mesh(new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), segs), mat), column); colMats.push(m); return m; }
-lathe([[0, 0], [0.72, 0], [0.72, 0.2], [0.69, 0.27], [0.66, 0.34], [0.64, 0.4], [0.63, 0.42], [0, 0.42]], stone);           // stone base
-const band = add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, BAND1 - BAND0, 96, 1, true), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 })), column);
-band.position.y = (BAND0 + BAND1) / 2; colMats.push(band);
-lathe([[0, BAND1], [0.66, BAND1], [0.7, BAND1 + 0.05], [0.76, BAND1 + 0.1], [0.78, BAND1 + 0.2], [0.72, BAND1 + 0.24], [0, BAND1 + 0.24]], metal);  // cornice ring
-lathe([[0, BAND1 + 0.24], [0.68, BAND1 + 0.24], [0.66, BAND1 + 0.34], [0.58, BAND1 + 0.5], [0.44, BAND1 + 0.66], [0.26, BAND1 + 0.78], [0.1, BAND1 + 0.84], [0, BAND1 + 0.85]], metal);  // dome
-for (let i = 0; i < 16; i++) {                                                     // crown decoration on the rim
-  const a = (i / 16) * Math.PI * 2;
-  const f = add(new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16, 8), metal), column);
-  f.position.set(Math.cos(a) * 0.7, BAND1 + 0.32, Math.sin(a) * 0.7); colMats.push(f);
+// the same detailed model as the homepage hero (src/components/hero/column-model.ts)
+const model = buildColumn();
+const column = model.group; scene.add(column);
+const band = model.band;
+{ // soft reflections for the painted iron
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.45;
 }
-const fin = lathe([[0, BAND1 + 0.84], [0.05, BAND1 + 0.86], [0.035, BAND1 + 0.98], [0.07, BAND1 + 1.04], [0.05, BAND1 + 1.12], [0, BAND1 + 1.14]], metal, 24);
 
 /* ---------- posters wrapped around the band ---------- */
 let posterImgs = [], order = [];

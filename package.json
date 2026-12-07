@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "studio:model": "tsc src/components/hero/column-model.ts --target es2020 --module esnext --moduleResolution bundler --skipLibCheck --outDir public/studio"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { BAND0, BAND1, R, buildColumn } from "./column-model";
 
 /**
  * The live 3D advertising column (Litfasssäule) for the homepage hero.
@@ -20,10 +22,6 @@ export type ColumnView = {
 
 type Layout = { frameW: number; frameH: number; canvasH: number };
 
-const R = 0.62;
-const BAND0 = 0.42;
-const BAND1 = 2.92;
-
 export function createColumnScene(canvas: HTMLCanvasElement, view: ColumnView, posterUrls: string[]) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0x000000, 0);
@@ -36,8 +34,15 @@ export function createColumnScene(canvas: HTMLCanvasElement, view: ColumnView, p
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, 1.5, 0.02, 200);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8f8f8a, 1.2));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.9);
+  // soft studio reflections so painted iron and the dome scales catch light like real metal
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+  scene.environment = envMap;
+  scene.environmentIntensity = 0.45;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8f8f8a, 0.8));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.1);
   sun.position.set(-18, 40, 14);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -52,31 +57,10 @@ export function createColumnScene(canvas: HTMLCanvasElement, view: ColumnView, p
   scene.add(ground);
 
   /* ---------- the column ---------- */
-  const column = new THREE.Group();
+  const model = buildColumn();
+  const column = model.group;
   scene.add(column);
-  const stone = new THREE.MeshStandardMaterial({ color: 0x9c9a94, roughness: 0.9 });
-  const metal = new THREE.MeshStandardMaterial({ color: 0x3f4a44, roughness: 0.45, metalness: 0.35 });
-  const lathe = (pts: [number, number][], mat: THREE.Material, segs = 72) => {
-    const m = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), segs), mat);
-    m.castShadow = m.receiveShadow = true;
-    column.add(m);
-    return m;
-  };
-  lathe([[0, 0], [0.72, 0], [0.72, 0.2], [0.69, 0.27], [0.66, 0.34], [0.64, 0.4], [0.63, 0.42], [0, 0.42]], stone);
-  const bandMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(R, R, BAND1 - BAND0, 96, 1, true), bandMat);
-  band.position.y = (BAND0 + BAND1) / 2;
-  band.castShadow = band.receiveShadow = true;
-  column.add(band);
-  lathe([[0, BAND1], [0.66, BAND1], [0.7, BAND1 + 0.05], [0.76, BAND1 + 0.1], [0.78, BAND1 + 0.2], [0.72, BAND1 + 0.24], [0, BAND1 + 0.24]], metal);
-  lathe([[0, BAND1 + 0.24], [0.68, BAND1 + 0.24], [0.66, BAND1 + 0.34], [0.58, BAND1 + 0.5], [0.44, BAND1 + 0.66], [0.26, BAND1 + 0.78], [0.1, BAND1 + 0.84], [0, BAND1 + 0.85]], metal);
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    const f = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16, 8), metal);
-    f.position.set(Math.cos(a) * 0.7, BAND1 + 0.32, Math.sin(a) * 0.7);
-    column.add(f);
-  }
-  lathe([[0, BAND1 + 0.84], [0.05, BAND1 + 0.86], [0.035, BAND1 + 0.98], [0.07, BAND1 + 1.04], [0.05, BAND1 + 1.12], [0, BAND1 + 1.14]], metal, 24);
+  const bandMat = model.bandMaterial;
 
   /* ---------- posters ---------- */
   const posters = new PosterSkin(R, BAND1 - BAND0, view.rows);
@@ -206,12 +190,10 @@ export function createColumnScene(canvas: HTMLCanvasElement, view: ColumnView, p
       document.body.style.cursor = "";
       posters.texture.dispose();
       posters.bump.dispose();
-      scene.traverse((o) => {
-        if (o instanceof THREE.Mesh) {
-          o.geometry.dispose();
-          (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
-        }
-      });
+      envMap.dispose();
+      model.dispose();
+      ground.geometry.dispose();
+      (ground.material as THREE.Material).dispose();
       renderer.dispose();
     },
   };
