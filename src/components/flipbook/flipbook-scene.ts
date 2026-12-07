@@ -251,6 +251,13 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
     let r = ROLL * W * THREE.MathUtils.clamp(Math.min(dist, toEnd) / (0.55 * W), 0, 1);
     r = Math.min(r, (dist / Math.PI) * 0.999);
     const nx = dist > 1e-6 ? dx / dist : 1, ny = dist > 1e-6 ? dy / dist : 0;
+    // the page is stitched along the whole spine: the roll may never reach it, so
+    // near the spine it tightens until the fold runs exactly through the stitching
+    const mx = (c.gx + c.px) / 2, my = (c.gy + c.py) / 2;
+    for (const by of [H / 2, -H / 2]) {
+      const dB = (0 - mx) * nx + (by - my) * ny; // <= 0 while the spine end stays put
+      r = Math.min(r, Math.max(0, (-2 * dB) / Math.PI));
+    }
     const a = (dist - Math.PI * r) / 2; // where the roll starts, measured from P towards G
     const lx = c.px + nx * a, ly = c.py + ny * a;
     for (let i = 0; i < pos.count; i++) {
@@ -281,8 +288,22 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
     s.pivot.position.z = THREE.MathUtils.lerp(zRight(s.index), zLeft(s.index), tt);
   }
 
-  // the paper can't stretch: P stays within reach of both ends of the spine
+  // the paper can't stretch: P stays within reach of both ends of the spine, it only
+  // moves towards the spine, and the fold stays fairly upright (a page turns sideways,
+  // it never opens from the bottom up)
+  const MAX_TILT = Math.tan(THREE.MathUtils.degToRad(24));
   function reach(c: Curl, px: number, py: number) {
+    const out = clampReach(c, px, py);
+    c.px = out[0];
+    c.py = out[1];
+  }
+  function clampReach(c: Curl, px: number, py: number): [number, number] {
+    px = Math.min(px, c.gx);
+    // the fold may lean most mid-turn and straightens out towards the spine, so the
+    // page lies down square on the other side instead of swinging past the book
+    const lean = THREE.MathUtils.clamp((c.gx + px) / (2 * c.gx), 0, 1) ** 2;
+    const lim = (c.gx - px) * MAX_TILT * lean;
+    py = c.gy + THREE.MathUtils.clamp(py - c.gy, -lim, lim);
     for (const by of [H / 2, -H / 2]) {
       const R = Math.hypot(c.gx, c.gy - by);
       const ex = px, ey = py - by;
@@ -292,8 +313,7 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
         py = by + (ey / d) * R;
       }
     }
-    c.px = px;
-    c.py = py;
+    return [px, py];
   }
 
   // move the held point somewhere over time (release, peel, click-turn)
@@ -411,6 +431,7 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
     lastX: number;
     lastT: number;
     vx: number; // towards the spine is negative (in the page's own frame)
+    aim: [number, number] | null; // where the hand wants the paper; it follows softly
   } | null;
   let drag: Drag = null;
   let panning: { x: number; y: number; px: number; py: number } | null = null;
@@ -465,7 +486,7 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
     }
     s.grabY = THREE.MathUtils.clamp(p.y / (H / 2), -1, 1);
     s.dir = side;
-    drag = { sheet: s, target: right ? cur + 1 : cur - 1, x0: e.clientX, y0: e.clientY, moved: false, lastX: side * p.x, lastT: performance.now(), vx: 0 };
+    drag = { sheet: s, target: right ? cur + 1 : cur - 1, x0: e.clientX, y0: e.clientY, moved: false, lastX: side * p.x, lastT: performance.now(), vx: 0, aim: null };
     peel = null;
     capture(e);
   }
@@ -481,7 +502,7 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
     const p = bookPoint(e);
     if (drag) {
       if (!p) return;
-      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 4) drag.moved = true;
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8) drag.moved = true;
       if (!drag.moved) return;
       const s = drag.sheet;
       const side = s.curl?.side ?? (drag.target > cur ? 1 : -1);
@@ -490,7 +511,7 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
       drag.vx = 0.7 * drag.vx + 0.3 * ((fx - drag.lastX) / Math.max(1, now - drag.lastT));
       drag.lastX = fx;
       drag.lastT = now;
-      if (s.curl) reach(s.curl, fx, p.y + offY); // the grabbed point follows the pointer
+      if (s.curl) drag.aim = clampReach(s.curl, fx, p.y + offY); // the grabbed point follows the pointer
       else {
         // a stiff cover board just swings round the spine, its edge under the pointer
         const cos = THREE.MathUtils.clamp(p.x / (W + PAD), -1, 1);
@@ -501,14 +522,14 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
     }
     // hover near the outer edge: the paper lifts there and follows the pointer a little
     let want: Sheet | null = null;
-    if (p && onPage(p) && Math.abs(p.x) > W * 0.8) {
+    if (p && onPage(p) && Math.abs(p.x) > W * 0.86) {
       const s = p.x > 0 ? sheets[cur] : sheets[cur - 1];
       if (s && !s.hard && s.t === s.to && (!s.curlAnim || s === peel)) want = s;
     }
     canvas.style.cursor = p && onPage(p) && (p.x > 0 ? cur < S : cur > 0) ? "grab" : "";
     if (peel && peel !== want) {
       const old = peel;
-      curlTo(old, old.curl!.gx, old.curl!.gy, 260, () => settle(old, old.index < cur));
+      curlTo(old, old.curl!.gx, old.curl!.gy, 400, () => settle(old, old.index < cur));
     }
     if (want && p) {
       const side: 1 | -1 = p.x > 0 ? 1 : -1;
@@ -517,9 +538,9 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
       else want.curl.gy = gy;
       // lift the edge towards the pointer, more at the corners
       const corner = Math.abs(gy) / (H / 2);
-      const tx = W - 0.07 * W - Math.max(0, side * p.x - W * 0.8) * 0.2;
-      const ty = gy - Math.sign(gy) * corner * corner * 0.06 * H;
-      curlTo(want, tx, ty, 220);
+      const tx = W - 0.045 * W - Math.max(0, side * p.x - W * 0.86) * 0.15;
+      const ty = gy - Math.sign(gy) * corner * corner * 0.035 * H;
+      curlTo(want, tx, ty, 420);
     }
     peel = want;
   }
@@ -556,8 +577,8 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
     if (c) {
       // finish the turn if it went past the middle or was flicked; otherwise it falls back
       const progress = (c.gx - c.px) / (2 * c.gx);
-      const done = progress > 0.4 || d.vx < -0.0012 || (progress > 0.12 && d.vx < -0.0005);
-      const back = d.vx > 0.0012;
+      const done = progress > 0.5 || d.vx < -0.0025 || (progress > 0.2 && d.vx < -0.001);
+      const back = d.vx > 0.0025;
       if (done && !back) {
         cur = d.target;
         emit();
@@ -584,7 +605,7 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
     canvas.style.cursor = "";
     if (peel && !drag) {
       const old = peel;
-      curlTo(old, old.curl!.gx, old.curl!.gy, 260, () => settle(old, old.index < cur));
+      curlTo(old, old.curl!.gx, old.curl!.gy, 400, () => settle(old, old.index < cur));
       peel = null;
     }
   }
@@ -623,6 +644,12 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
         continue;
       }
       if (drag?.sheet === s) {
+        if (s.curl && drag.aim) {
+          // paper has a little weight: it trails the hand instead of jumping
+          const f = 1 - Math.exp(-dt * 16);
+          s.curl.px += (drag.aim[0] - s.curl.px) * f;
+          s.curl.py += (drag.aim[1] - s.curl.py) * f;
+        }
         pose(s);
         moving = true;
         continue;
