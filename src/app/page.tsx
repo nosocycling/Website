@@ -1,66 +1,116 @@
 import Link from "next/link";
-import { collections } from "@/data/collections";
-import { ImagePlaceholder, PlaceholderBadge } from "@/components/Placeholder";
+import { Suspense } from "react";
+import { designs } from "@/data/designs";
+import { faqs } from "@/data/faq";
+import { formatDateTime, getUpcomingRides } from "@/lib/community";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-const steps = [
-  { n: "01", title: "Mitfahren", text: "Komm an einen NOSO Group Ride. Danach bekommst du einen Zugangscode." },
-  { n: "02", title: "Oder eingeladen werden", text: "Jemand aus der Community lädt dich mit deiner E-Mail-Adresse ein." },
-  { n: "03", title: "Bestellen", text: "Wenn ein Bestellfenster offen ist, stellst du dein Kit zusammen und bestellst." },
-];
+// One-Pager: kurze Übersicht mit Lookbook, Rides und FAQ. Details auf den Unterseiten.
 
 export default function Home() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-foreground/10">
-        <div className="mx-auto max-w-6xl px-5 py-24 sm:py-36">
-          <PlaceholderBadge label="Platzhalter-Text" />
-          <h1 className="mt-6 text-6xl font-black uppercase leading-[0.85] tracking-tighter sm:text-9xl">
-            Not for
-            <br />
-            <span className="text-[var(--accent)]">sale.</span>
-            <br />
-            For riders.
-          </h1>
-          <p className="mt-8 max-w-xl text-lg text-foreground/70">
-            NOSO ist eine Community-Brand. Unser Kit kannst du nur bestellen, wenn du Teil der Community bist.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Link href="/lookbook" className="rounded-full bg-[var(--accent)] px-7 py-3 font-bold uppercase tracking-wide text-black hover:opacity-80">
-              Lookbook ansehen
-            </Link>
-            <Link href="/rides" className="rounded-full border border-foreground/30 px-7 py-3 font-bold uppercase tracking-wide hover:border-foreground">
-              Wie komme ich rein?
-            </Link>
-          </div>
-        </div>
+      <section className="mx-auto max-w-6xl px-5 pb-16 pt-20 sm:pt-28">
+        <h1 className="text-5xl font-black uppercase leading-[0.9] tracking-tighter sm:text-8xl">
+          Not for sale.
+          <br />
+          <span className="text-[var(--accent)]">For riders.</span>
+        </h1>
+        <p className="mt-6 max-w-lg text-lg text-foreground/60">
+          NOSO ist eine Community. Unser Kit gibt es nur für Leute, die mitfahren.
+        </p>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-20">
-        <h2 className="text-sm font-bold uppercase tracking-widest text-foreground/50">Kollektionen</h2>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2">
-          {collections.map((c) => (
-            <Link key={c.slug} href={`/lookbook/${c.slug}`} className="group block">
-              <ImagePlaceholder color={c.accent} label={`${c.name} Key Visual`} className="aspect-[4/5] rounded-2xl transition group-hover:scale-[0.98]" />
-              <div className="mt-4 flex items-baseline justify-between">
-                <h3 className="text-3xl font-black uppercase tracking-tighter">{c.name}</h3>
-                <span className="text-sm text-foreground/50">{c.season}</span>
+      <Section id="lookbook" title="Lookbook" href="/lookbook" linkLabel={`Alle ${designs.length} Designs`}>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          {designs.slice(0, 6).map((d) => (
+            <Link key={d.slug} href={`/lookbook/${d.slug}`} className="group flex flex-col gap-2">
+              <div className="overflow-hidden rounded-xl bg-foreground/[0.04]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- local mockups */}
+                <img
+                  src={d.image}
+                  alt={d.name}
+                  loading="lazy"
+                  className="aspect-[16/10] w-full object-contain transition duration-500 group-hover:scale-[1.03]"
+                />
               </div>
+              <span className="text-sm font-bold uppercase tracking-tight group-hover:text-[var(--accent)]">{d.name}</span>
             </Link>
           ))}
         </div>
-      </section>
+      </Section>
 
-      <section className="border-y border-foreground/10 bg-foreground/[0.03]">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:grid-cols-3">
-          {steps.map((s) => (
-            <div key={s.n}>
-              <span className="font-mono text-[var(--accent)]">{s.n}</span>
-              <h3 className="mt-2 text-2xl font-black uppercase tracking-tighter">{s.title}</h3>
-              <p className="mt-2 text-foreground/60">{s.text}</p>
-            </div>
+      <Section id="rides" title="Rides" href="/rides" linkLabel="Alle Rides">
+        <p className="mb-4 max-w-lg text-foreground/60">
+          Fahr mit, und du bekommst einen Zugangscode für die Community.
+        </p>
+        {isSupabaseConfigured() ? (
+          <Suspense fallback={<p className="text-foreground/50">Lädt …</p>}>
+            <NextRides />
+          </Suspense>
+        ) : (
+          <p className="text-foreground/50">Die nächsten Rides erscheinen hier.</p>
+        )}
+      </Section>
+
+      <Section id="faq" title="FAQ" href="/faq" linkLabel="Alle Fragen">
+        <div className="divide-y divide-foreground/10 border-y border-foreground/10">
+          {faqs.slice(0, 3).map((f) => (
+            <details key={f.q} className="group py-4">
+              <summary className="cursor-pointer list-none font-bold uppercase tracking-tight">
+                <span className="mr-2 text-[var(--accent)] group-open:hidden">+</span>
+                <span className="mr-2 hidden text-[var(--accent)] group-open:inline">–</span>
+                {f.q}
+              </summary>
+              <p className="mt-2 max-w-2xl text-foreground/60">{f.a}</p>
+            </details>
           ))}
         </div>
-      </section>
+      </Section>
     </>
+  );
+}
+
+function Section({
+  id,
+  title,
+  href,
+  linkLabel,
+  children,
+}: {
+  id: string;
+  title: string;
+  href: string;
+  linkLabel: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className="mx-auto max-w-6xl scroll-mt-20 border-t border-foreground/10 px-5 py-14">
+      <div className="mb-6 flex items-baseline justify-between gap-4">
+        <h2 className="text-3xl font-black uppercase tracking-tighter sm:text-4xl">{title}</h2>
+        <Link href={href} className="text-sm font-bold uppercase tracking-wide text-foreground/60 hover:text-[var(--accent)]">
+          {linkLabel} →
+        </Link>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+async function NextRides() {
+  const rides = (await getUpcomingRides()).slice(0, 3);
+  if (rides.length === 0) {
+    return <p className="text-foreground/60">Gerade sind keine Rides geplant. Wir kündigen sie auf Instagram an.</p>;
+  }
+  return (
+    <ul className="divide-y divide-foreground/10 border-y border-foreground/10">
+      {rides.map((r) => (
+        <li key={r.id} className="flex flex-col gap-1 py-4 sm:flex-row sm:gap-6">
+          <span className="w-56 shrink-0 font-mono text-sm uppercase text-[var(--accent)]">{formatDateTime(r.starts_at)}</span>
+          <span className="font-bold uppercase">{r.title}</span>
+          <span className="text-foreground/60">{r.meeting_point}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
