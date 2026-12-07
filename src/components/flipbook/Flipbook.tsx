@@ -1,14 +1,30 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { createFlipbook, type Flipbook as Book, type FlipbookState } from "./flipbook-scene";
+import { createFlipbook, type Flipbook as Book, type FlipbookState, type PageSource } from "./flipbook-scene";
 
 /**
  * The NOSO magazine as a 3D flipbook: side arrows, a toolbar (page counter, thumbnails, zoom, fullscreen, share),
  * click or drag a page to turn it, arrow keys to leaf through.
  * The canvas is transparent: put a background (video, photo) behind it.
+ *
+ * pages: image URLs or already-drawn canvases. Swapping one entry for a new one (same length)
+ * only redraws that page; the book stays where it is.
+ * aspect: page height ÷ width (default 1.36). start: sheets turned when it opens (1 = first spread).
  */
-export function Flipbook({ pages, className = "" }: { pages: string[]; className?: string }) {
+export function Flipbook({
+  pages,
+  className = "",
+  aspect,
+  coverColor,
+  start,
+}: {
+  pages: PageSource[];
+  className?: string;
+  aspect?: number;
+  coverColor?: string;
+  start?: number;
+}) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bookRef = useRef<Book | null>(null);
@@ -16,9 +32,11 @@ export function Flipbook({ pages, className = "" }: { pages: string[]; className
   const [thumbs, setThumbs] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const pagesRef = useRef(pages);
+  const count = pages.length;
   useEffect(() => {
     const wrap = wrapRef.current!;
-    const book = createFlipbook(canvasRef.current!, pages, setState);
+    const book = createFlipbook(canvasRef.current!, pagesRef.current, setState, { aspect, coverColor, start });
     bookRef.current = book;
     const fit = () => book.resize(wrap.clientWidth, wrap.clientHeight);
     fit();
@@ -29,6 +47,18 @@ export function Flipbook({ pages, className = "" }: { pages: string[]; className
       book.dispose();
       bookRef.current = null;
     };
+    // start only matters when the book is built
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count, aspect, coverColor]);
+
+  // a page that changed (e.g. an HTML page that has now been drawn) is redrawn in place
+  useEffect(() => {
+    const prev = pagesRef.current;
+    pagesRef.current = pages;
+    if (prev.length !== pages.length) return;
+    pages.forEach((p, i) => {
+      if (p !== prev[i]) bookRef.current?.setPage(i, p);
+    });
   }, [pages]);
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
@@ -121,8 +151,7 @@ export function Flipbook({ pages, className = "" }: { pages: string[]; className
                 className={`flex justify-center gap-px rounded-md p-2 hover:bg-neutral-100 ${s?.sheet === i ? "bg-neutral-100 ring-1 ring-neutral-300" : ""}`}
               >
                 {sp.map((p) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={p} src={pages[p]} alt={`Seite ${p + 1}`} className="aspect-[1/1.36] w-[45%] object-cover shadow-sm" />
+                  <Thumb key={p} src={pages[p]} alt={`Seite ${p + 1}`} aspect={aspect ?? 1.36} />
                 ))}
               </button>
             ))}
@@ -161,5 +190,26 @@ function ToolBtn({ label, onClick, disabled, active, children }: { label: string
         {children}
       </svg>
     </button>
+  );
+}
+
+function Thumb({ src, alt, aspect }: { src: PageSource; alt: string; aspect: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (typeof src === "string") return;
+    const c = ref.current!;
+    const w = src instanceof HTMLImageElement ? src.naturalWidth : src.width;
+    const h = src instanceof HTMLImageElement ? src.naturalHeight : src.height;
+    c.width = 240;
+    c.height = Math.round(240 * aspect);
+    const s = Math.max(c.width / w, c.height / h);
+    c.getContext("2d")!.drawImage(src, (c.width - w * s) / 2, (c.height - h * s) / 2, w * s, h * s);
+  }, [src, aspect]);
+  const style = { aspectRatio: `1 / ${aspect}` };
+  return typeof src === "string" ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} style={style} className="w-[45%] object-cover shadow-sm" />
+  ) : (
+    <canvas ref={ref} role="img" aria-label={alt} style={style} className="w-[45%] bg-white shadow-sm" />
   );
 }

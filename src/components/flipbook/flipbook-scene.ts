@@ -17,7 +17,7 @@ export type FlipbookState = {
 };
 
 const W = 1; // page width
-const H = 1.36; // page height
+const DEFAULT_ASPECT = 1.36; // page height for a page 1 wide
 const PAD = 0.026; // cover board overhang
 const BOARD = 0.024; // cover board thickness
 const LEAF = 0.0032; // paper thickness
@@ -53,7 +53,21 @@ type Sheet = {
  */
 type Curl = { gx: number; gy: number; px: number; py: number; side: 1 | -1 };
 
-export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], onState: (s: FlipbookState) => void, coverColor = "#1f1f1d") {
+/** A page: an image URL, or something already drawn (a canvas, an ImageBitmap, a loaded <img>). */
+export type PageSource = string | HTMLCanvasElement | ImageBitmap | HTMLImageElement;
+
+export type FlipbookOptions = {
+  /** colour of the hard cover boards */
+  coverColor?: string;
+  /** page height ÷ page width (1.5 for a 2:3 page) */
+  aspect?: number;
+  /** sheets already turned when it opens (0 = closed on the front cover, 1 = first spread) */
+  start?: number;
+};
+
+export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: PageSource[], onState: (s: FlipbookState) => void, opts: FlipbookOptions = {}) {
+  const coverColor = opts.coverColor ?? "#1f1f1d";
+  const H = opts.aspect ?? DEFAULT_ASPECT; // page height
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -86,9 +100,25 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
 
   /* ---------- pages → textures ---------- */
   let dirty = true; // something changed: render the next frame
+  let disposed = false;
   const n = pageUrls.length;
   const S = Math.max(2, Math.ceil(n / 2));
   const textures: THREE.CanvasTexture[] = [];
+  // every texture a page appears on, so a page can be (re)drawn later
+  const painters: ((img?: Exclude<PageSource, string>) => void)[][] = [];
+  const loadIds: number[] = [];
+  function load(i: number, src: PageSource | undefined) {
+    const id = (loadIds[i] = (loadIds[i] ?? 0) + 1);
+    const draw = (img?: Exclude<PageSource, string>) => {
+      if (disposed || loadIds[i] !== id) return;
+      for (const p of painters[i] ?? []) p(img);
+    };
+    if (!src) return draw();
+    if (typeof src !== "string") return draw(src);
+    const img = new Image();
+    img.onload = () => draw(img);
+    img.src = src;
+  }
   // kinds: a paper page seen on the right / on the left, the outside of a cover board,
   // or the inside of a cover board (a page glued on, with the cover colour showing around it)
   type Kind = "right" | "left" | "outer" | "innerLeft" | "innerRight";
@@ -115,16 +145,18 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
       tex.offset.x = 1;
     }
     textures.push(tex);
-    const paint = (img?: HTMLImageElement) => {
+    const paint = (img?: Exclude<PageSource, string>) => {
       g.fillStyle = coverColor;
       g.fillRect(0, 0, c.width, c.height);
       const [x, y, w, h] = rect;
       g.fillStyle = "#fbfaf6";
       g.fillRect(x, y, w, h);
       if (img) {
-        const s = Math.max(w / img.width, h / img.height);
+        const iw = img instanceof HTMLImageElement ? img.naturalWidth : img.width;
+        const ih = img instanceof HTMLImageElement ? img.naturalHeight : img.height;
+        const s = Math.max(w / iw, h / ih);
         const sw = w / s, sh = h / s;
-        g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+        g.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
       }
       if (spine) {
         // shade into the spine, like paper curving into the binding
@@ -140,13 +172,8 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
       tex.needsUpdate = true;
       dirty = true;
     };
-    paint();
-    const url = pageUrls[i];
-    if (url) {
-      const img = new Image();
-      img.onload = () => !disposed && paint(img);
-      img.src = url;
-    }
+    (painters[i] ??= []).push(paint);
+    load(i, pageUrls[i]);
     return tex;
   };
 
@@ -589,7 +616,6 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
   canvas.addEventListener("pointerleave", onLeave);
 
   /* ---------- loop ---------- */
-  let disposed = false;
   let raf = 0;
   const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   let last = performance.now();
@@ -661,6 +687,8 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
   }
 
   sheets.forEach(pose);
+  if (opts.start) goTo(opts.start, true);
+  shift = cur === 0 ? -W / 2 : cur >= S ? W / 2 : 0;
   layoutBlocks();
   emit();
   loop();
@@ -669,6 +697,8 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
     next: () => goTo(cur + 1),
     prev: () => goTo(cur - 1),
     goTo: (sheet: number) => goTo(sheet),
+    /** swap one page's picture (e.g. once an HTML page has been drawn to a canvas) */
+    setPage: (i: number, src: PageSource) => load(i, src),
     zoom(step: 1 | -1) {
       zoomIdx = THREE.MathUtils.clamp(zoomIdx + step, 0, ZOOMS.length - 1);
       if (zoomIdx === 0) pan.set(0, 0);
