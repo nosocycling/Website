@@ -43,7 +43,7 @@ type Sheet = {
   grabY: number; // -1 bottom corner … 1 top corner
   meshes: THREE.Mesh[];
   curl: Curl | null; // set while the paper is held, peeled or released by hand
-  curlAnim: { fx: number; fy: number; tx: number; ty: number; start: number; dur: number; end?: () => void } | null;
+  curlAnim: { fx: number; fy: number; tx: number; ty: number; start: number; dur: number; end?: () => void; via?: [number, number] } | null;
 };
 
 /**
@@ -317,9 +317,10 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
   }
 
   // move the held point somewhere over time (release, peel, click-turn)
-  function curlTo(s: Sheet, tx: number, ty: number, dur: number, end?: () => void) {
+  // via: bend the path through a control point and run it in one smooth sweep
+  function curlTo(s: Sheet, tx: number, ty: number, dur: number, end?: () => void, via?: [number, number]) {
     const c = s.curl!;
-    s.curlAnim = { fx: c.px, fy: c.py, tx, ty, start: performance.now(), dur, end };
+    s.curlAnim = { fx: c.px, fy: c.py, tx, ty, start: performance.now(), dur, end, via };
     dirty = true;
   }
 
@@ -567,10 +568,9 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
         const nextCur = d.target;
         cur = nextCur;
         emit();
-        const lift = 0.1 * H * (c.gy >= 0 ? -1 : 1) * (Math.abs(c.gy) > H * 0.25 ? 1 : 0.4);
-        curlTo(s, c.gx * 0.1, c.gy + lift, FLIP_MS * 0.42, () =>
-          curlTo(s, -c.gx, c.gy, FLIP_MS * 0.5, () => settle(s, s.index < cur)),
-        );
+        const lift = 0.06 * H * (c.gy >= 0 ? -1 : 1) * (Math.abs(c.gy) > H * 0.25 ? 1 : 0.4);
+        // one continuous arc over the spine (the corner lifts a little on the way)
+        curlTo(s, -c.gx, c.gy, FLIP_MS, () => settle(s, s.index < cur), [0, c.gy + 2 * lift]);
       } else goTo(d.target);
       return;
     }
@@ -631,9 +631,17 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
       if (s.curlAnim && s.curl) {
         const A = s.curlAnim;
         const k = Math.min(1, (now - A.start) / A.dur);
-        const e = 1 - Math.pow(1 - k, 3);
-        s.curl.px = A.fx + (A.tx - A.fx) * e;
-        s.curl.py = A.fy + (A.ty - A.fy) * e;
+        if (A.via) {
+          // gentle start, glide, soft landing; quadratic curve through the control point
+          const e = 0.5 - 0.5 * Math.cos(Math.PI * k);
+          const a = (1 - e) * (1 - e), b = 2 * (1 - e) * e, d = e * e;
+          s.curl.px = a * A.fx + b * A.via[0] + d * A.tx;
+          s.curl.py = a * A.fy + b * A.via[1] + d * A.ty;
+        } else {
+          const e = 1 - Math.pow(1 - k, 3);
+          s.curl.px = A.fx + (A.tx - A.fx) * e;
+          s.curl.py = A.fy + (A.ty - A.fy) * e;
+        }
         pose(s);
         moving = true;
         for (const m of s.meshes) m.castShadow = true;
