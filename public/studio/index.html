@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOSO · Säulen-Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1b1b1b; color: #f2f2f2; font: 13px/1.4 "Space Grotesk", system-ui, sans-serif; }
+  body { display: grid; grid-template-columns: 1fr 320px; height: 100vh; overflow: hidden; }
+  #stage { position: relative; display: flex; align-items: center; justify-content: center; padding: 24px; overflow: hidden; }
+  #frame { position: relative; box-shadow: 0 0 0 1px #444, 0 20px 60px rgba(0,0,0,.5); cursor: grab; touch-action: none; }
+  #frame.drag { cursor: grabbing; }
+  #frame canvas { display: block; width: 100%; height: 100%; }
+  #hud { position: absolute; left: 10px; bottom: 8px; font-size: 11px; color: rgba(0,0,0,.55); pointer-events: none; }
+  #thirds { position: absolute; inset: 0; pointer-events: none; display: none;
+    background:
+      linear-gradient(to right, transparent calc(33.33% - .5px), rgba(255,0,90,.5) 33.33%, transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,0,90,.5) 66.66%, transparent calc(66.66% + .5px)),
+      linear-gradient(to bottom, transparent calc(33.33% - .5px), rgba(255,0,90,.5) 33.33%, transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,0,90,.5) 66.66%, transparent calc(66.66% + .5px)); }
+  #thirds.on { display: block; }
+  aside { background: #111; border-left: 1px solid #2a2a2a; overflow-y: auto; padding: 18px 18px 40px; }
+  h1 { font: 30px/1 "Gochi Hand", cursive; margin: 0 0 4px; color: #F15374; -webkit-text-stroke: .6px #F15374; }
+  .sub { color: #888; margin: 0 0 18px; font-size: 12px; }
+  h2 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #888; margin: 22px 0 10px; font-weight: 700; }
+  .ctl { margin-bottom: 10px; }
+  .ctl label { display: flex; justify-content: space-between; margin-bottom: 4px; color: #ccc; }
+  .ctl label b { color: #fff; font-weight: 500; }
+  input[type=range] { width: 100%; accent-color: #F15374; }
+  select, button { font: inherit; color: #f2f2f2; background: #222; border: 1px solid #3a3a3a; border-radius: 8px; padding: 7px 10px; }
+  button { cursor: pointer; }
+  button:hover { background: #2c2c2c; border-color: #555; }
+  button.main { background: #F15374; border-color: #F15374; color: #fff; font-weight: 700; }
+  button.main:hover { background: #e0456a; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .row > * { flex: 1; }
+  .chk { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: #ccc; }
+  .hint { color: #777; font-size: 11px; margin-top: 6px; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(80px); background: #F15374; color: #fff; padding: 10px 16px; border-radius: 999px; font-weight: 700; transition: transform .25s; z-index: 9; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  textarea { width: 100%; height: 150px; background: #1a1a1a; color: #ddd; border: 1px solid #333; border-radius: 8px; padding: 8px; font: 11px/1.45 ui-monospace, monospace; resize: vertical; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="frame">
+    <div id="thirds"></div>
+    <div id="hud"></div>
+  </div>
+</div>
+<aside>
+  <h1>Säulen-Studio</h1>
+  <p class="sub">Ziehen = um die Säule drehen und hoch/runter schauen · Shift + Ziehen = Kamerahöhe · Mausrad = Abstand</p>
+
+  <h2>Ansicht</h2>
+  <div class="row">
+    <button data-preset="worm">Froschperspektive</button>
+    <button data-preset="hero">Hero tief</button>
+    <button data-preset="street">Strasse</button>
+  </div>
+
+  <h2>Kamera</h2>
+  <div class="ctl"><label>Rundherum <b id="v-orbit"></b></label><input id="orbit" type="range" min="-180" max="180" step="1"></div>
+  <div class="ctl"><label>Abstand <b id="v-dist"></b></label><input id="dist" type="range" min="0.9" max="20" step="0.05"></div>
+  <div class="ctl"><label>Kamerahöhe <b id="v-camH"></b></label><input id="camH" type="range" min="0.03" max="4" step="0.01"></div>
+  <div class="ctl"><label>Blick nach oben (Zielhöhe) <b id="v-tgtH"></b></label><input id="tgtH" type="range" min="0" max="12" step="0.05"></div>
+  <div class="ctl"><label>Säule im Bild seitlich <b id="v-shift"></b></label><input id="shift" type="range" min="-3" max="3" step="0.02"></div>
+  <div class="ctl"><label>Objektiv <b id="v-lens"></b></label><input id="lens" type="range" min="8" max="50" step="1"></div>
+  <div class="ctl"><label>Schräg halten <b id="v-roll"></b></label><input id="roll" type="range" min="-25" max="25" step="0.5"></div>
+
+  <h2>Bild</h2>
+  <div class="row">
+    <select id="aspect">
+      <option value="0.8">4:5 Hochformat</option>
+      <option value="0.5625">9:16 Story</option>
+      <option value="0.6667">2:3 Hochformat</option>
+      <option value="1">1:1</option>
+      <option value="1.5">3:2 Quer</option>
+      <option value="1.7778">16:9 Quer</option>
+    </select>
+  </div>
+  <label class="chk"><input type="checkbox" id="thirdsChk"> Drittel-Raster zeigen</label>
+  <label class="chk"><input type="checkbox" id="fogChk" checked> Dunst in der Ferne</label>
+
+  <h2>Säule</h2>
+  <div class="ctl"><label>Säule drehen <b id="v-spin"></b></label><input id="spin" type="range" min="0" max="360" step="1"></div>
+  <div class="ctl"><label>Plakat-Reihen <b id="v-rows"></b></label><input id="rows" type="range" min="1" max="3" step="1"></div>
+  <div class="row"><button id="shuffle">Plakate mischen</button></div>
+
+  <h2>Export für Codex</h2>
+  <div class="row"><button class="main" id="dlImg">Bild laden (PNG)</button></div>
+  <div class="row" style="margin-top:6px"><button id="dlMask">Maske laden</button><button id="copyPrompt">Prompt kopieren</button></div>
+  <p class="hint">Bild = Blockout mit deinem Winkel. Maske = Säule weiss, Rest schwarz (sagt Codex, was scharf bleiben soll).</p>
+  <textarea id="prompt"></textarea>
+
+  <h2>Winkel speichern</h2>
+  <div class="row"><button id="copyView">Winkel kopieren</button><button id="pasteView">Winkel einfügen</button></div>
+  <p class="hint">Der letzte Winkel wird automatisch im Browser gemerkt.</p>
+</aside>
+<div id="toast"></div>
+
+<script type="module">
+import * as THREE from "three";
+
+const $ = (id) => document.getElementById(id);
+const frame = $("frame"), stage = $("stage");
+
+/* ---------- state ---------- */
+const PRESETS = {
+  worm:   { orbit: -28, dist: 1.6, camH: 0.08, tgtH: 5.2, shift: 0.35, lens: 12, roll: -6 },
+  hero:   { orbit: -35, dist: 3.4, camH: 0.45, tgtH: 3.1, shift: 0.6, lens: 18, roll: -3 },
+  street: { orbit: -20, dist: 9,   camH: 1.6,  tgtH: 1.9, shift: 1.6, lens: 28, roll: 0 },
+};
+const DEFAULT = { ...PRESETS.worm, spin: 0, rows: 2, aspect: "0.8" };
+let S = { ...DEFAULT, ...JSON.parse(localStorage.getItem("noso-studio") || "{}") };
+const save = () => localStorage.setItem("noso-studio", JSON.stringify(S));
+
+/* ---------- renderer / scene ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+frame.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const SKY = new THREE.Color(0xe9e9e6);
+scene.background = SKY;
+scene.fog = new THREE.Fog(SKY, 35, 170);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.02, 600);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a96, 1.15));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(-18, 40, 14);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 120 });
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+const clay = (c, rough = 0.95) => new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0 });
+const env = new THREE.Group(); scene.add(env);
+function add(mesh, parent = env, cast = true, recv = true) { mesh.castShadow = cast; mesh.receiveShadow = recv; parent.add(mesh); return mesh; }
+function box(w, h, d, mat, x, y, z, parent) { const m = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat), parent); m.position.set(x, y, z); return m; }
+
+/* ---------- block-out: a Bahnhofstrasse-like street ---------- */
+// Street runs along Z. Column stands on the pedestrian side at the origin.
+add(new THREE.Mesh(new THREE.PlaneGeometry(400, 400), clay(0xcfcfcb)), env, false).rotation.x = -Math.PI / 2;
+const road = add(new THREE.Mesh(new THREE.PlaneGeometry(9, 400), clay(0xa9a9a5)), env, false);
+road.rotation.x = -Math.PI / 2; road.position.set(-8.5, 0.005, 0);
+for (const x of [-10.9, -9.45, -7.55, -6.1]) {           // tram rails
+  const r = add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 400), clay(0x7d7d7a, 0.4)), env, false);
+  r.position.set(x, 0.012, 0);
+}
+box(0.25, 0.12, 400, clay(0xbdbdb9), -3.95, 0.06, 0);     // kerb
+box(0.25, 0.12, 400, clay(0xbdbdb9), -13.05, 0.06, 0);
+const manhole = add(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.015, 32), clay(0x8f8f8b, 0.6)), env, false);
+manhole.position.set(1.3, 0.008, 1.6);
+
+// window texture for facades
+function facadeTexture() {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#d8d8d4"; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "#8b8b88"; g.fillRect(58, 46, 140, 150);
+  g.fillStyle = "#bcbcb8"; g.fillRect(120, 46, 8, 150); g.fillRect(58, 116, 140, 6);
+  g.fillStyle = "#c6c6c2"; g.fillRect(48, 196, 160, 12);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const facade = facadeTexture();
+function building(xSide, z0, len, h, depth, tone) {
+  const tex = facade.clone(); tex.needsUpdate = true; tex.repeat.set(len / 3.6, (h - 4.5) / 3.5);
+  const mat = new THREE.MeshStandardMaterial({ color: tone, map: tex, roughness: 0.95 });
+  const x = xSide < 0 ? xSide - depth / 2 : xSide + depth / 2;
+  const b = box(depth, h - 4.5, len, mat, x, 4.5 + (h - 4.5) / 2, z0 + len / 2);
+  // shop-front ground floor: darker glass box set back a little
+  box(depth - 0.6, 4.5, len - 0.4, clay(0x6f6f6c, 0.3), x + (xSide < 0 ? -0.3 : 0.3), 2.25, z0 + len / 2);
+  box(depth + 0.15, 0.5, len, clay(0xc2c2be), x, 4.6, z0 + len / 2);          // cornice above shops
+  box(depth + 0.4, 0.6, len, clay(0xc9c9c5), x, h + 0.3, z0 + len / 2);       // roof cornice
+  return b;
+}
+let z = -160;
+const tonesR = [0xd6d6d2, 0xcacac6, 0xdededa, 0xc4c4c0], tonesL = [0xdcdcd8, 0xc8c8c4, 0xd2d2ce];
+const rnd = mulberry(7);
+while (z < 160) { const len = 12 + rnd() * 16; building(6.5, z, len, 17 + rnd() * 8, 14, tonesR[(rnd() * 4) | 0]); z += len + 0.3; }
+z = -160;
+while (z < 160) { const len = 12 + rnd() * 18; building(-17.5, z, len, 18 + rnd() * 9, 14, tonesL[(rnd() * 3) | 0]); z += len + 0.3; }
+
+// lime trees along both sides
+function tree(x, z, s = 1) {
+  box(0.35 * s, 4.2 * s, 0.35 * s, clay(0x8a8a86), x, 2.1 * s, z).geometry = new THREE.CylinderGeometry(0.16 * s, 0.22 * s, 4.2 * s, 10);
+  const crown = add(new THREE.Mesh(new THREE.IcosahedronGeometry(2.9 * s, 1), clay(0xb3b3ae)));
+  crown.position.set(x, 6.6 * s, z); crown.scale.set(1, 1.15, 1);
+  const c2 = add(new THREE.Mesh(new THREE.IcosahedronGeometry(2.0 * s, 1), clay(0xa8a8a3)));
+  c2.position.set(x + 1.2 * s, 7.8 * s, z - 0.8 * s);
+}
+for (let tz = -150; tz < 150; tz += 11) { tree(-2.6, tz + rnd() * 2, 0.95 + rnd() * 0.2); tree(-14.6, tz + 5 + rnd() * 2, 0.95 + rnd() * 0.2); }
+
+// tram (Cobra-ish block) on the far track
+const tram = new THREE.Group(); env.add(tram);
+for (let i = 0; i < 5; i++) {
+  box(2.4, 2.9, 7.6, clay(0xd2d2ce, 0.6), 0, 1.75, i * 7.9, tram);
+  box(2.42, 1.0, 7.0, clay(0x5e5e5b, 0.25), 0, 2.1, i * 7.9, tram);
+}
+box(0.1, 1.6, 0.1, clay(0x555552), 0, 4.0, 4, tram).rotation.z = 0.5;
+tram.position.set(-10.2, 0, -48);
+
+// overhead tram wires (great when looking up)
+const wireMat = new THREE.MeshBasicMaterial({ color: 0x555552 });
+for (const x of [-9.8, -6.9]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 400, 6), wireMat); w.rotation.x = Math.PI / 2; w.position.set(x, 6.3, 0); env.add(w); }
+for (let wz = -150; wz < 150; wz += 28) {
+  const s = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 23.6, 6), wireMat); s.rotation.z = Math.PI / 2; s.position.set(-5.7, 6.9, wz); env.add(s);
+}
+// street lamps
+for (let lz = -140; lz < 150; lz += 24) {
+  box(0.14, 5.2, 0.14, clay(0x6a6a67, 0.5), -3.2, 2.6, lz);
+  box(0.9, 0.12, 0.3, clay(0x6a6a67, 0.5), -2.8, 5.2, lz);
+}
+// a few bollards and a bench near the column
+for (const [x, zz] of [[-3.3, 4], [-3.3, 6.5], [-3.3, -3]]) { const b = box(0.2, 0.9, 0.2, clay(0x7a7a77, 0.5), x, 0.45, zz); b.geometry = new THREE.CylinderGeometry(0.1, 0.12, 0.9, 12); }
+box(1.8, 0.45, 0.5, clay(0xb0b0ac), 2.6, 0.45, -4.5);
+
+/* ---------- the advertising column (Litfasssäule) ---------- */
+const column = new THREE.Group(); scene.add(column);
+const colMats = [];
+const stone = clay(0x9c9a94, 0.9), metal = new THREE.MeshStandardMaterial({ color: 0x3f4a44, roughness: 0.45, metalness: 0.35 });
+const R = 0.62, BAND0 = 0.42, BAND1 = 2.92;
+function lathe(points, mat, segs = 72) { const m = add(new THREE.Mesh(new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), segs), mat), column); colMats.push(m); return m; }
+lathe([[0, 0], [0.72, 0], [0.72, 0.2], [0.69, 0.27], [0.66, 0.34], [0.64, 0.4], [0.63, 0.42], [0, 0.42]], stone);           // stone base
+const band = add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, BAND1 - BAND0, 96, 1, true), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 })), column);
+band.position.y = (BAND0 + BAND1) / 2; colMats.push(band);
+lathe([[0, BAND1], [0.66, BAND1], [0.7, BAND1 + 0.05], [0.76, BAND1 + 0.1], [0.78, BAND1 + 0.2], [0.72, BAND1 + 0.24], [0, BAND1 + 0.24]], metal);  // cornice ring
+lathe([[0, BAND1 + 0.24], [0.68, BAND1 + 0.24], [0.66, BAND1 + 0.34], [0.58, BAND1 + 0.5], [0.44, BAND1 + 0.66], [0.26, BAND1 + 0.78], [0.1, BAND1 + 0.84], [0, BAND1 + 0.85]], metal);  // dome
+for (let i = 0; i < 16; i++) {                                                     // crown decoration on the rim
+  const a = (i / 16) * Math.PI * 2;
+  const f = add(new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16, 8), metal), column);
+  f.position.set(Math.cos(a) * 0.7, BAND1 + 0.32, Math.sin(a) * 0.7); colMats.push(f);
+}
+const fin = lathe([[0, BAND1 + 0.84], [0.05, BAND1 + 0.86], [0.035, BAND1 + 0.98], [0.07, BAND1 + 1.04], [0.05, BAND1 + 1.12], [0, BAND1 + 1.14]], metal, 24);
+
+/* ---------- posters wrapped around the band ---------- */
+let posterImgs = [], order = [];
+const posterCanvas = document.createElement("canvas");
+posterCanvas.width = 4096;                                                      // fixed size: a GPU texture can't change size later
+posterCanvas.height = Math.round(4096 * (BAND1 - BAND0) / (2 * Math.PI * R));
+const posterTex = new THREE.CanvasTexture(posterCanvas);
+posterTex.colorSpace = THREE.SRGBColorSpace;
+posterTex.anisotropy = 8;
+band.material.map = posterTex;
+drawPosters();
+
+function drawPosters() {
+  const W = posterCanvas.width, H = posterCanvas.height;
+  const g = posterCanvas.getContext("2d");
+  g.fillStyle = "#efeee8"; g.fillRect(0, 0, W, H);
+  if (!posterImgs.length) return;
+  const rows = S.rows, gap = 14;
+  const ph = (H - gap * (rows + 1)) / rows;
+  const cols = Math.max(2, Math.round(W / (ph * 0.7 + gap)));
+  const pw = (W - gap * cols) / cols;
+  let k = 0;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const img = posterImgs[order[k++ % order.length]];
+    const x = gap / 2 + c * (pw + gap), y = gap + r * (ph + gap);
+    const s = Math.max(pw / img.width, ph / img.height), sw = pw / s, sh = ph / s;
+    g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, pw, ph);
+    g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(x, y + ph * 0.42, pw, 3);   // a glued-paper seam
+  }
+  posterTex.needsUpdate = true;
+}
+async function loadPosters() {
+  const list = await fetch("posters/posters.json").then((r) => r.json());
+  posterImgs = await Promise.all(list.map((n) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = "posters/" + n; })));
+  order = posterImgs.map((_, i) => i);
+  shuffle();
+}
+function shuffle() { for (let i = order.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [order[i], order[j]] = [order[j], order[i]]; } drawPosters(); render(); }
+
+/* ---------- camera from state ---------- */
+const UP = new THREE.Vector3(0, 1, 0);
+function vfov(lens, aspect) { const halfLong = 18; const halfV = aspect >= 1 ? halfLong / aspect : halfLong; return THREE.MathUtils.radToDeg(2 * Math.atan(halfV / lens)); }
+function applyCamera(aspect) {
+  const a = THREE.MathUtils.degToRad(S.orbit);
+  const dir = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));            // from column towards camera
+  camera.position.copy(dir).multiplyScalar(S.dist).setY(S.camH);
+  const right = new THREE.Vector3().crossVectors(UP, dir).normalize();
+  const target = new THREE.Vector3(0, S.tgtH, 0).addScaledVector(right, -S.shift);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(target);
+  camera.rotateZ(THREE.MathUtils.degToRad(S.roll));
+  camera.fov = vfov(S.lens, aspect); camera.aspect = aspect; camera.updateProjectionMatrix();
+  column.rotation.y = THREE.MathUtils.degToRad(S.spin);
+  scene.fog = $("fogChk").checked ? new THREE.Fog(SKY, 35, 170) : null;
+}
+
+/* ---------- layout + render ---------- */
+function layout() {
+  const ar = parseFloat(S.aspect);
+  const bw = stage.clientWidth - 48, bh = stage.clientHeight - 48;
+  let w = bw, h = w / ar; if (h > bh) { h = bh; w = h * ar; }
+  frame.style.width = w + "px"; frame.style.height = h + "px";
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(w, h, false);
+  render();
+}
+function render() {
+  const ar = parseFloat(S.aspect);
+  applyCamera(ar);
+  renderer.render(scene, camera);
+  $("hud").textContent = `${S.lens} mm · Kamera ${S.camH.toFixed(2)} m · Abstand ${S.dist.toFixed(1)} m`;
+}
+
+/* ---------- controls ---------- */
+const fmt = { orbit: (v) => Math.round(v) + "°", dist: (v) => (+v).toFixed(1) + " m", camH: (v) => (+v).toFixed(2) + " m", tgtH: (v) => (+v).toFixed(1) + " m", shift: (v) => (+v).toFixed(2), lens: (v) => v + " mm", roll: (v) => v + "°", spin: (v) => v + "°", rows: (v) => v };
+const keys = Object.keys(fmt);
+function syncUI() { for (const k of keys) { $(k).value = S[k]; $("v-" + k).textContent = fmt[k](S[k]); } $("aspect").value = S.aspect; $("prompt").value = promptText(); }
+for (const k of keys) $(k).addEventListener("input", (e) => { S[k] = parseFloat(e.target.value); $("v-" + k).textContent = fmt[k](S[k]); if (k === "rows") drawPosters(); save(); render(); });
+$("aspect").addEventListener("change", (e) => { S.aspect = e.target.value; save(); layout(); });
+$("thirdsChk").addEventListener("change", (e) => $("thirds").classList.toggle("on", e.target.checked));
+$("fogChk").addEventListener("change", render);
+$("shuffle").addEventListener("click", shuffle);
+document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => { Object.assign(S, PRESETS[b.dataset.preset]); save(); syncUI(); render(); }));
+
+let drag = null;
+frame.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, s: { ...S }, shift: e.shiftKey }; frame.setPointerCapture(e.pointerId); frame.classList.add("drag"); });
+frame.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (drag.shift) S.camH = clamp(drag.s.camH - dy * 0.006, 0.03, 4);
+  else { S.orbit = wrap(drag.s.orbit - dx * 0.3); S.tgtH = clamp(drag.s.tgtH + dy * 0.02, 0, 12); }
+  syncUI(); render();
+});
+const endDrag = () => { if (drag) { drag = null; frame.classList.remove("drag"); save(); } };
+frame.addEventListener("pointerup", endDrag); frame.addEventListener("pointercancel", endDrag);
+frame.addEventListener("wheel", (e) => { e.preventDefault(); S.dist = clamp(S.dist * (1 + e.deltaY * 0.001), 0.9, 20); syncUI(); save(); render(); }, { passive: false });
+
+/* ---------- export ---------- */
+function snapshot(longSide, mask = false) {
+  const ar = parseFloat(S.aspect);
+  const w = ar >= 1 ? longSide : Math.round(longSide * ar), h = ar >= 1 ? Math.round(longSide / ar) : longSide;
+  const prev = { pr: renderer.getPixelRatio(), size: renderer.getSize(new THREE.Vector2()) };
+  const saved = [];
+  if (mask) {
+    env.visible = false; scene.background = new THREE.Color(0x000000); scene.fog = null;
+    const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    column.traverse((o) => { if (o.isMesh) { saved.push([o, o.material]); o.material = white; } });
+  }
+  renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+  applyCamera(ar); if (mask) scene.fog = null;
+  renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL("image/png");
+  if (mask) { env.visible = true; scene.background = SKY; saved.forEach(([o, m]) => (o.material = m)); }
+  renderer.setPixelRatio(prev.pr); renderer.setSize(prev.size.x, prev.size.y, false); render();
+  return url;
+}
+function download(url, name) { const a = document.createElement("a"); a.href = url; a.download = name; a.click(); }
+const stamp = () => `${S.lens}mm-h${S.camH.toFixed(2)}-o${S.orbit}`;
+$("dlImg").addEventListener("click", () => { download(snapshot(3000), `noso-saeule-${stamp()}.png`); toast("Bild gespeichert"); });
+$("dlMask").addEventListener("click", () => { download(snapshot(3000, true), `noso-saeule-${stamp()}-maske.png`); toast("Maske gespeichert"); });
+
+function promptText() {
+  return `Use the first attached image as the exact composition: same camera position, same ${S.lens} mm wide-angle lens, same low angle looking up, same framing. It is a grey 3D block-out of Bahnhofstrasse in Zurich (trees, tram tracks and overhead tram wires, stone shop buildings, a blue-and-white Zurich tram in the distance).
+
+Turn it into a photorealistic photograph:
+- Keep the round advertising column (Litfasssäule) exactly where it is, with exactly the same shape and the same posters. The posters stay in full colour, sharp and undistorted.
+- Everything else is black and white.
+- Strong wide-angle / fisheye feel: bend and stretch the buildings and trees towards the edges and corners.
+- Heavy blur towards the edges and corners (lens blur / tilt-shift), the column is the only thing in sharp focus.
+- Overcast daylight, soft shadows, real pavement, real facades with windows and shop fronts.
+
+The second attached image is a mask: white = the column, keep it sharp and unchanged; black = may be changed, desaturated and blurred.`;
+}
+$("copyPrompt").addEventListener("click", async () => { await navigator.clipboard.writeText(promptText()); toast("Prompt kopiert"); });
+$("copyView").addEventListener("click", async () => { await navigator.clipboard.writeText(JSON.stringify(S)); toast("Winkel kopiert"); });
+$("pasteView").addEventListener("click", async () => {
+  try { const v = JSON.parse(await navigator.clipboard.readText()); Object.assign(S, v); save(); syncUI(); layout(); toast("Winkel geladen"); }
+  catch { toast("Kein gültiger Winkel in der Zwischenablage"); }
+});
+
+/* ---------- helpers ---------- */
+function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+function wrap(v) { return ((((v + 180) % 360) + 360) % 360) - 180; }
+function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+let tt; function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 1600); }
+
+syncUI();
+addEventListener("resize", layout);
+layout();
+loadPosters();
+</script>
+</body>
+</html>

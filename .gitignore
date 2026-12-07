@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# raw brand media (too big for git; web-size copies live in public/)
+/Media/
