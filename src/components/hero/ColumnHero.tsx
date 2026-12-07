@@ -62,6 +62,11 @@ export function ColumnHero() {
       <div className="absolute inset-0 overflow-hidden bg-neutral-800">
         <div className="absolute" style={rect}>
           <Image src="/hero/bahnhofstrasse-2.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
+          {/* the Lake Wave gradient from the NOSO design files, laid softly over the black-and-white street */}
+          <div
+            className="absolute inset-0 opacity-55 mix-blend-soft-light"
+            style={{ background: "url(/brand/lake-wave.jpg) center / cover" }}
+          />
         </div>
         <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/10 to-transparent" />
       </div>
@@ -82,14 +87,7 @@ export function ColumnHero() {
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-start px-6 pt-[7svh] sm:justify-center sm:px-12 sm:pt-0 lg:px-20">
         <h1 className="w-[min(92vw,46rem)] lg:w-[min(52vw,52rem)]">
           <span className="sr-only">Not for sale. For riders.</span>
-          <NosoLettering
-            className="h-auto w-full"
-            gradientSrc="/brand/lake-wave.jpg"
-            lines={[
-              [{ text: "Not for ", fill: "gradient" }, { text: "sale.", fill: "#F15374" }],
-              [{ text: "For riders.", fill: "gradient" }],
-            ]}
-          />
+          <NosoLettering className="h-auto w-full" lines={["Not for sale.", "For riders."]} />
         </h1>
       </div>
 
