@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { Gochi_Hand } from "next/font/google";
+import { Gochi_Hand, Modak } from "next/font/google";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createColumnScene, type ColumnView } from "./column-scene";
 
 const gochi = Gochi_Hand({ weight: "400", subsets: ["latin"], display: "swap" });
+// fat, soft, blobby letters like the NOSO logo
+const modak = Modak({ weight: "400", subsets: ["latin"], display: "swap" });
 
 // Angle chosen in the column studio (public/studio/index.html → "Winkel kopieren").
 // The background photo was generated from the same angle, so both layers line up.
@@ -80,8 +82,8 @@ export function ColumnHero() {
 
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-start px-6 pt-[7svh] sm:justify-center sm:px-12 sm:pt-0 lg:px-20">
         <h1
-          className={`${gochi.className} -rotate-[4deg] text-[clamp(3.6rem,10vw,9.5rem)] leading-[0.92] text-white`}
-          style={{ WebkitTextStroke: "0.07em #111", paintOrder: "stroke fill", textShadow: "0.04em 0.06em 0 #111" }}
+          className={`${modak.className} -rotate-[3deg] text-[clamp(3.8rem,10.5vw,10rem)] leading-[0.78] text-white`}
+          style={{ WebkitTextStroke: "0.05em #111", paintOrder: "stroke fill", textShadow: "0.03em 0.05em 0 #111" }}
         >
           Not for <span className="text-[var(--accent)]">sale.</span>
           <br />
