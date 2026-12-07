@@ -1,0 +1,9 @@
+Style: photorealistic premium commercial, 16:9, physical cine camera on a motion-control crane, 35mm lens, 180-degree shutter motion blur, one large soft studio light from the left, slightly warm, real film look. No 3D render look.
+Physics: nothing on the table moves. Everything is static; only the camera moves.
+Continuity: the table, the four faded black-and-white magazines, the espresso cup and the NOSO catalogue in the centre stay exactly identical, same light. The table stands alone in a seamless, even pure white photo studio; the background stays plain white with nothing in it.
+
+Start frame: 3/4 high angle onto the whole coffee table standing in the white studio, the NOSO catalogue lying in the centre.
+End frame: straight top-down close view, the camera exactly above the NOSO catalogue, the catalogue upright and centred, the table top filling the whole frame, the other magazines cut off at the left and right edges.
+
+Cut 1 [0:00 - 0:05] One continuous, slow, perfectly smooth crane move with ease-in and ease-out: the camera rises, moves in and tilts down over the table until it looks straight down onto the NOSO catalogue, rotating slightly so the catalogue ends upright in the middle of the frame. Constant focus on the catalogue cover, the cover stays sharp and readable. No cuts, no shake.
+Audio: silence. No music.

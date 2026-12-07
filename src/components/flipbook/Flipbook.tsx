@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { createFlipbook, type Flipbook as Book, type FlipbookState, type PageSource } from "./flipbook-scene";
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
+import { createFlipbook, type Flipbook as Book, type FlipbookState, type FlipbookView, type PageSource } from "./flipbook-scene";
 
 /**
  * The NOSO magazine as a 3D flipbook: side arrows, a toolbar (page counter, thumbnails, zoom, fullscreen, share),
@@ -11,6 +11,10 @@ import { createFlipbook, type Flipbook as Book, type FlipbookState, type PageSou
  * pages: image URLs or already-drawn canvases. Swapping one entry for a new one (same length)
  * only redraws that page; the book stays where it is.
  * aspect: page height ÷ width (default 1.36). start: sheets turned when it opens (1 = first spread).
+ * tilt / cover / pageHeight: see FlipbookOptions (to lay the book flat over a picture of it).
+ * toolbar: false leaves only the arrows (and drag / arrow keys).
+ * onView: where the visible pages lie while the book is still (see FlipbookOptions.onView).
+ * apiRef: receives the book (next, prev, goTo …) to drive it from outside.
  */
 export function Flipbook({
   pages,
@@ -18,12 +22,24 @@ export function Flipbook({
   aspect,
   coverColor,
   start,
+  tilt,
+  cover,
+  pageHeight,
+  toolbar = true,
+  onView,
+  apiRef,
 }: {
   pages: PageSource[];
   className?: string;
   aspect?: number;
   coverColor?: string;
   start?: number;
+  tilt?: number;
+  cover?: "hard" | "soft";
+  pageHeight?: (viewW: number, viewH: number) => number;
+  toolbar?: boolean;
+  onView?: (v: FlipbookView) => void;
+  apiRef?: RefObject<Book | null>;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -32,12 +48,25 @@ export function Flipbook({
   const [thumbs, setThumbs] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const onViewRef = useRef(onView);
+  useEffect(() => {
+    onViewRef.current = onView;
+  });
   const pagesRef = useRef(pages);
   const count = pages.length;
   useEffect(() => {
     const wrap = wrapRef.current!;
-    const book = createFlipbook(canvasRef.current!, pagesRef.current, setState, { aspect, coverColor, start });
+    const book = createFlipbook(canvasRef.current!, pagesRef.current, setState, {
+      aspect,
+      coverColor,
+      start,
+      tilt,
+      cover,
+      pageHeight, // read once when the book is built: pass a stable function
+      onView: (v) => onViewRef.current?.(v),
+    });
     bookRef.current = book;
+    if (apiRef) apiRef.current = book;
     const fit = () => book.resize(wrap.clientWidth, wrap.clientHeight);
     fit();
     const ro = new ResizeObserver(fit);
@@ -46,10 +75,11 @@ export function Flipbook({
       ro.disconnect();
       book.dispose();
       bookRef.current = null;
+      if (apiRef) apiRef.current = null;
     };
     // start only matters when the book is built
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [count, aspect, coverColor]);
+  }, [count, aspect, coverColor, tilt, cover, pageHeight]);
 
   // a page that changed (e.g. an HTML page that has now been drawn) is redrawn in place
   useEffect(() => {
@@ -104,31 +134,33 @@ export function Flipbook({
       <NavArrow side="right" disabled={!canNext} onClick={() => bookRef.current?.next()} />
 
       {/* toolbar */}
-      <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center overflow-hidden rounded-lg bg-white/95 text-neutral-600 shadow-[0_4px_18px_rgba(0,0,0,.16)] backdrop-blur">
-        <span className="min-w-14 bg-neutral-100 px-3 py-2.5 text-center text-xs tabular-nums">
-          {s ? `${s.label}/${s.pages}` : "…"}
-        </span>
-        <ToolBtn label="Übersicht" active={thumbs} onClick={() => setThumbs((v) => !v)}>
-          <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
-        </ToolBtn>
-        <ToolBtn label="Vergrössern" disabled={!!s && s.zoom >= 2.2} onClick={() => bookRef.current?.zoom(1)}>
-          <circle cx="12" cy="12" r="8.5" fill="none" strokeWidth="1.8" />
-          <path d="M12 8v8M8 12h8" fill="none" strokeWidth="1.8" />
-        </ToolBtn>
-        <ToolBtn label="Verkleinern" disabled={!s || s.zoom <= 1} onClick={() => bookRef.current?.zoom(-1)}>
-          <circle cx="12" cy="12" r="8.5" fill="none" strokeWidth="1.8" />
-          <path d="M8 12h8" fill="none" strokeWidth="1.8" />
-        </ToolBtn>
-        <ToolBtn label="Vollbild" onClick={fullscreen}>
-          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" strokeWidth="1.8" />
-        </ToolBtn>
-        <ToolBtn label={copied ? "Link kopiert" : "Teilen"} onClick={share}>
-          <circle cx="17.5" cy="6" r="2.6" />
-          <circle cx="6.5" cy="12" r="2.6" />
-          <circle cx="17.5" cy="18" r="2.6" />
-          <path d="M8.8 10.8l6.4-3.6M8.8 13.2l6.4 3.6" fill="none" strokeWidth="1.8" />
-        </ToolBtn>
-      </div>
+      {toolbar && (
+        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center overflow-hidden rounded-lg bg-white/95 text-neutral-600 shadow-[0_4px_18px_rgba(0,0,0,.16)] backdrop-blur">
+          <span className="min-w-14 bg-neutral-100 px-3 py-2.5 text-center text-xs tabular-nums">
+            {s ? `${s.label}/${s.pages}` : "…"}
+          </span>
+          <ToolBtn label="Übersicht" active={thumbs} onClick={() => setThumbs((v) => !v)}>
+            <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+          </ToolBtn>
+          <ToolBtn label="Vergrössern" disabled={!!s && s.zoom >= 2.2} onClick={() => bookRef.current?.zoom(1)}>
+            <circle cx="12" cy="12" r="8.5" fill="none" strokeWidth="1.8" />
+            <path d="M12 8v8M8 12h8" fill="none" strokeWidth="1.8" />
+          </ToolBtn>
+          <ToolBtn label="Verkleinern" disabled={!s || s.zoom <= 1} onClick={() => bookRef.current?.zoom(-1)}>
+            <circle cx="12" cy="12" r="8.5" fill="none" strokeWidth="1.8" />
+            <path d="M8 12h8" fill="none" strokeWidth="1.8" />
+          </ToolBtn>
+          <ToolBtn label="Vollbild" onClick={fullscreen}>
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" strokeWidth="1.8" />
+          </ToolBtn>
+          <ToolBtn label={copied ? "Link kopiert" : "Teilen"} onClick={share}>
+            <circle cx="17.5" cy="6" r="2.6" />
+            <circle cx="6.5" cy="12" r="2.6" />
+            <circle cx="17.5" cy="18" r="2.6" />
+            <path d="M8.8 10.8l6.4-3.6M8.8 13.2l6.4 3.6" fill="none" strokeWidth="1.8" />
+          </ToolBtn>
+        </div>
+      )}
       {copied && <span className="absolute bottom-16 left-1/2 -translate-x-1/2 rounded-full bg-black/80 px-3 py-1 text-xs text-white">Link kopiert</span>}
 
       {/* thumbnail overview */}

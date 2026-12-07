@@ -1,0 +1,3 @@
+Edit the reference image: remove the rider completely (body, arms, both legs, shoes), so only the bike is left.
+Keep the bike pixel-identical and at exactly the same position and size: white frame, fork, seat post, saddle, handlebar with brake hoods, cranks, chainrings, chain, rear derailleur and cassette. Where the rider's legs covered parts of the frame, show the complete frame tubes there.
+The bike still has no wheels. Pure flat white background, no shadow, same light.

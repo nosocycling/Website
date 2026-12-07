@@ -1,0 +1,3 @@
+Photorealistic product photo of a single road bike wheel in exact side view, camera perpendicular so the wheel is a perfect circle, filling the frame with a small white margin.
+It must match the wheels in the reference image exactly: deep-section matte black carbon rim, tan-wall tyre, thin black straight-pull spokes, small black hub. No disc rotor, no cassette, no axle skewer, no frame or fork parts.
+Pure flat white background (#FFFFFF), no shadow, even soft studio light, crisp edges.

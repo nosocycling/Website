@@ -1,0 +1,9 @@
+Edit image 1.
+
+Keep EVERYTHING exactly identical: the same oak coffee table with its plank seams, grain and colour, the same four magazines in the same positions and angles, the same espresso cup on its saucer, the empty centre of the table, the same camera angle, lens, framing and table size in the frame, the same soft shadow of the table on the floor.
+
+Change only these two things:
+1. The studio background becomes pure, clean white (#ffffff), seamless, floor flowing into the wall with no horizon line, no texture, no vignette. Keep only the soft natural shadow of the table and its legs on the white floor, in neutral grey.
+2. The four magazines become black and white (fully desaturated, no colour at all) and slightly faded, like old printed paper that has lost some contrast: blacks a little lifted to soft grey, whites slightly warm paper-white. Their layouts, photos and text stay the same, just greyscale and faded.
+
+Do not change the table colour, the cup, or anything else. Photorealistic product photograph, fine film grain.

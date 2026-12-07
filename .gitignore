@@ -43,3 +43,11 @@ next-env.d.ts
 
 # raw brand media (too big for git; web-size copies live in public/)
 /Media/
+
+# full-size AI cover designs (web copies live in public/brochure/)
+/design/brochure-covers/
+
+# video working media (AI renders and stills, too big for git; the frames the site uses live in public/)
+/video/**/elements/*.png
+/video/**/elements/*.log
+/video/**/renders/

@@ -1,0 +1,7 @@
+Edit image 1.
+
+Keep EVERYTHING exactly identical: the same top-down camera, framing, oak table surface with its grain, plank seams and colour, the same lighting, the espresso cup, and the four magazines in exactly the same positions, sizes and angles with the same layouts and text.
+
+Change only this: the four magazines become black and white (fully desaturated, no colour at all) and slightly faded, like old printed paper that has lost some contrast: blacks a little lifted to soft grey, whites slightly warm paper-white. If any area outside the table is visible, make it pure white (#ffffff).
+
+Do not change anything else. Photorealistic, fine film grain.

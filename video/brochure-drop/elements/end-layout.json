@@ -1,0 +1,14 @@
+{
+  "width": 1671,
+  "height": 941,
+  "brochureHeight": 0.62,
+  "aspect": 0.6666666666666666,
+  "shadow": {
+    "dx": 0.01,
+    "dy": 0.006,
+    "blur": 0.014,
+    "alpha": 0.42,
+    "contactBlur": 0.0025,
+    "contactAlpha": 0.5
+  }
+}

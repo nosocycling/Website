@@ -1,0 +1,14 @@
+{
+  "width": 952,
+  "height": 902,
+  "frames": 4,
+  "wheelSize": 360,
+  "rear": [
+    196,
+    700
+  ],
+  "front": [
+    751,
+    700
+  ]
+}

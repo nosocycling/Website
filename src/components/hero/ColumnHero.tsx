@@ -12,9 +12,7 @@ const modak = Modak({ weight: "400", subsets: ["latin"], display: "swap" });
 // The background photo was generated from the same angle, so both layers line up.
 const VIEW: ColumnView = { orbit: -22, dist: 1.9, camH: 0.57, tgtH: 1.65, shift: 1.44, lens: 10, roll: 18, spin: 184, rows: 3 };
 const PHOTO_ASPECT = 1.5; // public/hero/bahnhofstrasse-3.jpg is 3:2
-const OVERHANG = 0.14; // how far below the photo the column canvas reaches (share of the photo height)
-const FADE = 0.09; // the overhanging base fades out over this share of the photo height
-const fadeMask = `linear-gradient(to bottom, #000 ${((1 + OVERHANG - FADE) / (1 + OVERHANG)) * 100}%, transparent)`;
+const OVERHANG = 0.8; // how far below the photo the column canvas reaches (share of the photo height)
 const POSTERS = Array.from({ length: 18 }, (_, i) => `/studio/posters/p${String(i + 1).padStart(2, "0")}.jpg`);
 
 type Frame = { left: number; top: number; width: number; height: number };
@@ -73,7 +71,7 @@ export function ColumnHero() {
           className="absolute"
           style={
             frame
-              ? { left: frame.left, top: frame.top, width: frame.width, height: frame.height * (1 + OVERHANG), maskImage: fadeMask, WebkitMaskImage: fadeMask }
+              ? { left: frame.left, top: frame.top, width: frame.width, height: frame.height * (1 + OVERHANG) }
               : { opacity: 0 }
           }
         />

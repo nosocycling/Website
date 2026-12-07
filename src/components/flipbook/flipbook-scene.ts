@@ -16,14 +16,19 @@ export type FlipbookState = {
   zoom: number;
 };
 
+/** Where a page lies on screen while the book is still: CSS pixels within the canvas. */
+export type PageRect = { page: number; x: number; y: number; w: number; h: number };
+/** still: nothing moves (no turn, no drag, the book has slid into place); pages: the ones you see, left first */
+export type FlipbookView = { still: boolean; pages: PageRect[] };
+
 const W = 1; // page width
 const DEFAULT_ASPECT = 1.36; // page height for a page 1 wide
-const PAD = 0.026; // cover board overhang
-const BOARD = 0.024; // cover board thickness
+const HARD_PAD = 0.026; // cover board overhang
+const HARD_BOARD = 0.024; // cover board thickness
 const LEAF = 0.0032; // paper thickness
 const SEG_X = 48; // fine enough for a clean diagonal fold
 const SEG_Y = 64;
-const TILT = 0.085; // the book lies slightly turned, like on a table
+const DEFAULT_TILT = 0.085; // the book lies slightly turned, like on a table
 const FLIP_MS = 900;
 const ZOOMS = [1, 1.5, 2.2];
 const ROLL = 0.15; // radius of the paper's roll at the crease, mid-turn
@@ -63,11 +68,29 @@ export type FlipbookOptions = {
   aspect?: number;
   /** sheets already turned when it opens (0 = closed on the front cover, 1 = first spread) */
   start?: number;
+  /** how far the book is turned on the table, in radians (default a little) */
+  tilt?: number;
+  /** "soft": a magazine cover, flush with the pages, instead of hard boards */
+  cover?: "hard" | "soft";
+  /**
+   * Fixes how tall one page is on screen (pixels, for a canvas of this size) instead of leaving room
+   * for the toolbar; the spread is then centred exactly, so it can sit on top of a picture of itself.
+   */
+  pageHeight?: (viewW: number, viewH: number) => number;
+  /**
+   * Called whenever the book comes to rest or starts to move, with where the visible pages lie,
+   * so sharp HTML pages can be laid over the pictures while nothing moves.
+   */
+  onView?: (v: FlipbookView) => void;
 };
 
 export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: PageSource[], onState: (s: FlipbookState) => void, opts: FlipbookOptions = {}) {
   const coverColor = opts.coverColor ?? "#1f1f1d";
   const H = opts.aspect ?? DEFAULT_ASPECT; // page height
+  const TILT = opts.tilt ?? DEFAULT_TILT;
+  const soft = opts.cover === "soft";
+  const PAD = soft ? 0 : HARD_PAD;
+  const BOARD = soft ? LEAF * 1.5 : HARD_BOARD;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -75,7 +98,8 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: PageSource[]
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
+  // a long lens when the book has to match a flat picture, so it barely shows perspective
+  const camera = new THREE.PerspectiveCamera(opts.pageHeight ? 12 : 28, 1, 0.1, 80);
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d4cc, 1.6));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
   sun.position.set(-1.6, 2.4, 5);
@@ -423,12 +447,23 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: PageSource[]
     const aspect = viewW / viewH;
     camera.aspect = aspect;
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const needH = (H + PAD * 2) * 1.34; // room for the toolbar
-    const needW = (2 * W + PAD * 2) * 1.22; // room for the side arrows
-    const dist = Math.max(needH / (2 * tan), needW / (2 * tan * aspect)) / ZOOMS[zoomIdx];
-    // look a little below the middle so the book sits above the toolbar
-    camera.position.set(pan.x, pan.y - 0.06, dist + 0.2);
-    camera.lookAt(pan.x, pan.y - 0.06, 0);
+    let dist: number, dy: number;
+    if (opts.pageHeight) {
+      // the top page (a little above z = 0) is exactly this tall on screen
+      const top = BOARD + LEAF * 6;
+      dist = (H * viewH) / (2 * tan * Math.max(1, opts.pageHeight(viewW, viewH))) / ZOOMS[zoomIdx];
+      dy = 0;
+      camera.position.set(pan.x, pan.y, dist + top);
+      camera.lookAt(pan.x, pan.y, 0);
+    } else {
+      const needH = (H + PAD * 2) * 1.34; // room for the toolbar
+      const needW = (2 * W + PAD * 2) * 1.22; // room for the side arrows
+      dist = Math.max(needH / (2 * tan), needW / (2 * tan * aspect)) / ZOOMS[zoomIdx];
+      // look a little below the middle so the book sits above the toolbar
+      dy = -0.06;
+      camera.position.set(pan.x, pan.y + dy, dist + 0.2);
+      camera.lookAt(pan.x, pan.y + dy, 0);
+    }
     camera.updateProjectionMatrix();
     dirty = true;
   }
@@ -683,7 +718,40 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: PageSource[]
       renderer.render(scene, camera);
       dirty = false;
     }
+    report(shift === wantShift);
     raf = requestAnimationFrame(loop);
+  }
+
+  // tell opts.onView where the visible pages lie, whenever that (or whether the book is still) changes
+  let lastView = "";
+  const corner = new THREE.Vector3();
+  function project(x: number, y: number, z: number) {
+    corner.set(x, y, z);
+    book.localToWorld(corner).project(camera);
+    return [((corner.x + 1) / 2) * viewW, ((1 - corner.y) / 2) * viewH];
+  }
+  function pageRect(page: number, s: Sheet, onLeft: boolean): PageRect {
+    // the top face of the sheet lying there
+    const z = (onLeft ? zLeft(s.index) : zRight(s.index)) + (s.hard ? BOARD / 2 : 0);
+    const x0 = onLeft ? -(W + (s.hard ? PAD : 0)) : 0, x1 = onLeft ? 0 : W + (s.hard ? PAD : 0);
+    const hh = H / 2 + (s.hard ? PAD : 0);
+    const [ax, ay] = project(x0, hh, z);
+    const [bx, by] = project(x1, -hh, z);
+    return { page, x: Math.min(ax, bx), y: Math.min(ay, by), w: Math.abs(bx - ax), h: Math.abs(by - ay) };
+  }
+  function report(settled: boolean) {
+    if (!opts.onView) return;
+    const still = settled && !drag?.moved && !panning && sheets.every((s) => !s.curlAnim && s.t === s.to);
+    const pages: PageRect[] = [];
+    if (still) {
+      book.updateMatrixWorld();
+      if (cur > 0) pages.push(pageRect(2 * cur - 1, sheets[cur - 1], true));
+      if (cur < S && 2 * cur < n) pages.push(pageRect(2 * cur, sheets[cur], false));
+    }
+    const key = still + pages.map((p) => [p.page, p.x, p.y, p.w, p.h].map((v) => v.toFixed(2)).join()).join("|");
+    if (key === lastView) return;
+    lastView = key;
+    opts.onView({ still, pages });
   }
 
   sheets.forEach(pose);

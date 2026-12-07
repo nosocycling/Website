@@ -1,0 +1,12 @@
+Style: photorealistic premium commercial, 16:9, shot on a physical cine camera with a 35mm lens, 180-degree shutter motion blur, one large soft studio light from the left, slightly warm, real film look. No 3D render look, no CGI look.
+Physics: real gravity, mass and inertia. Paper has real weight. Accurate contact shadows. Nothing floats.
+Continuity: the table, the four magazines, the espresso cup, the seamless pure white studio background and the light stay exactly identical for the whole clip. The camera stays almost still (tiny natural handheld breathing only).
+
+Start frame: the wide oak coffee table alone in a seamless pure white studio, four faded black-and-white cycling magazines and an espresso cup on it, the centre of the table empty.
+End frame: the same table with the NOSO catalogue (orange-and-black cover with the big cream NOSO masthead) lying flat in the centre.
+
+Cut 1 [0:00 - 0:01] Hold on the table, calm.
+Cut 1 [0:01 - 0:02] The NOSO catalogue drops into the frame from right in front of the lens: it enters huge and out of focus at the top of the frame, as if it slipped out of the viewer's hands, cover facing the camera, and falls away from the camera towards the table, tilting flat as it falls, accelerating.
+Cut 1 [0:02 - 0:03] It slaps flat onto the centre of the table with a hard paper smack: the pages compress, the cover flexes and bounces a few millimetres, a puff of air lifts the corners of the nearby magazines for a moment and the espresso cup trembles slightly on its saucer.
+Cut 1 [0:03 - 0:04] The catalogue settles completely still in its final position; its soft contact shadow sits on the wood. Hold.
+Audio: one sharp paper slap on wood. No music.

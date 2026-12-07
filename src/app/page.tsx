@@ -2,6 +2,12 @@ import Link from "next/link";
 import { collections } from "@/data/collections";
 import { ImagePlaceholder, PlaceholderBadge } from "@/components/Placeholder";
 import { ColumnHero } from "@/components/hero/ColumnHero";
+import { BrochureTable } from "@/components/brochure/BrochureTable";
+import StickerPeel from "@/components/sticker/StickerPeel";
+import { Suspense } from "react";
+import { FriendsJoin } from "@/components/friends/FriendsJoin";
+import { NextRideDate, NEXT_RIDE_FALLBACK } from "@/components/friends/NextRideDate";
+import { ChalkCalendar } from "@/components/calendar/ChalkCalendar";
 
 const steps = [
   { n: "01", title: "Mitfahren", text: "Komm an einen NOSO Group Ride. Danach bekommst du einen Zugangscode." },
@@ -13,6 +19,37 @@ export default function Home() {
   return (
     <>
       <ColumnHero />
+
+      {/* a peelable street sticker stuck across the seam between the hero and the catalogue */}
+      <div className="relative z-30 h-0">
+        <div className="pointer-events-none absolute inset-x-0 top-[-200px] h-[400px]">
+          <StickerPeel
+            imageSrc="/stickers/star-sticker.png"
+            alt="NOSO Stern-Sticker"
+            className="pointer-events-auto"
+            initialPosition={{ x: "max(110px, 26%)", y: "50%" }}
+            width={180}
+            finish="holo"
+            peelBackHoverPct={8}
+            peelBackActivePct={30}
+            rotate={22}
+            curlRadius={32}
+            lightingIntensity={0.75}
+          />
+        </div>
+      </div>
+
+      <BrochureTable />
+
+      <FriendsJoin
+        date={
+          <Suspense fallback={NEXT_RIDE_FALLBACK}>
+            <NextRideDate />
+          </Suspense>
+        }
+      />
+
+      <ChalkCalendar />
 
       <section className="mx-auto max-w-6xl px-5 pb-20 pt-28 sm:pt-36">
         <PlaceholderBadge label="Platzhalter-Text" />
