@@ -249,30 +249,173 @@ let posterImgs = [], order = [];
 const posterCanvas = document.createElement("canvas");
 posterCanvas.width = 4096;                                                      // fixed size: a GPU texture can't change size later
 posterCanvas.height = Math.round(4096 * (BAND1 - BAND0) / (2 * Math.PI * R));
+const bumpCanvas = document.createElement("canvas");                            // height map: paper edges, wrinkles, creases
+bumpCanvas.width = posterCanvas.width; bumpCanvas.height = posterCanvas.height;
 const posterTex = new THREE.CanvasTexture(posterCanvas);
 posterTex.colorSpace = THREE.SRGBColorSpace;
 posterTex.anisotropy = 8;
+const bumpTex = new THREE.CanvasTexture(bumpCanvas);
 band.material.map = posterTex;
+band.material.bumpMap = bumpTex;
+band.material.bumpScale = 2.5;
+band.material.roughness = 0.9;
+let posterSeed = 11;
+const grain = (() => {                                                          // reusable paper-grain pattern
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d"), d = g.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() - 0.5) * 120; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); return c;
+})();
 drawPosters();
+
+// A torn-paper outline: a rectangle whose edges wobble, with sometimes a ripped-off corner or a ripped edge.
+function tornOutline(w, h, rnd, wear) {
+  const corners = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
+  const poly = [];
+  const cut = rnd() < 0.35 + wear * 0.4 ? (rnd() * 4) | 0 : -1;                // which corner is ripped off
+  const cutA = (0.12 + rnd() * 0.3) * w, cutB = (0.1 + rnd() * 0.35) * h;
+  const ripEdge = rnd() < 0.25 + wear * 0.3 ? (rnd() * 4) | 0 : -1;            // an edge with a bite out of it
+  for (let i = 0; i < 4; i++) {
+    const [x0, y0] = corners[i], [x1, y1] = corners[(i + 1) % 4];
+    const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(4, Math.round(len / 22));
+    for (let s = 0; s <= n; s++) {
+      const t = s / n; let x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
+      const nx = -(y1 - y0) / len, ny = (x1 - x0) / len;                       // inward normal
+      let amp = 1.2 + wear * 3;
+      if (i === ripEdge && t > 0.3 && t < 0.3 + 0.35) amp = 10 + rnd() * 40 * (0.5 + wear);
+      const off = (rnd() * amp) * (i === ripEdge && t > 0.3 && t < 0.65 ? 1 : 0.5);
+      x += nx * off; y += ny * off;
+      poly.push([x, y]);
+    }
+  }
+  if (cut >= 0) {                                                               // replace one corner with a jagged diagonal tear
+    const [cx, cy] = corners[cut], sx = cx < 0 ? 1 : -1, sy = cy < 0 ? 1 : -1;
+    for (const p of poly) {
+      const u = (p[0] - cx) * sx / cutA, v = (p[1] - cy) * sy / cutB;
+      if (u + v < 1) { const k = 1 - (u + v) + rnd() * 0.12; p[0] += sx * k * cutA * 0.5; p[1] += sy * k * cutB * 0.5; }
+    }
+  }
+  return poly;
+}
+function tracePoly(g, poly) { g.beginPath(); poly.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); }
+
+// Paste one poster (colour canvas + height map), wrapping around the column seam.
+function paste(g, b, img, x, y, w, h, rot, rnd, o) {
+  const W = posterCanvas.width;
+  const poly = tornOutline(w, h, rnd, o.wear);
+  const wrinkles = Array.from({ length: 3 + ((rnd() * 5) | 0) }, () => [rnd() * w - w / 2, rnd() * h - h / 2, rnd() * Math.PI, 0.3 + rnd() * 0.7]);
+  const crease = rnd() < 0.5 ? (rnd() - 0.5) * h * 0.3 : null;                 // folded-in-half crease
+  const peel = o.layer > 0 && rnd() < 0.2 + o.wear * 0.4
+    ? { sx: rnd() < 0.5 ? 1 : -1, sy: rnd() < 0.5 ? 1 : -1, a: w * (0.12 + rnd() * 0.18), bb: h * (0.06 + rnd() * 0.12) } : null;
+  for (const dx of [0, -W, W]) {
+    if (x + dx + w < -50 || x + dx - w > W + 50) continue;
+    for (const ctx of [g, b]) {
+      ctx.save(); ctx.translate(x + dx + w / 2, y + h / 2); ctx.rotate(rot);
+      tracePoly(ctx, poly);
+      if (ctx === g) {
+        ctx.shadowColor = "rgba(0,0,0,.28)"; ctx.shadowBlur = 7; ctx.shadowOffsetY = 2;
+        ctx.fillStyle = "#f2efe6"; ctx.fill(); ctx.shadowColor = "transparent";
+        ctx.save(); ctx.clip();
+        const s = Math.max(w / img.width, h / img.height), sw = w / s, sh = h / s;
+        ctx.filter = `saturate(${o.sat}) brightness(${o.bright}) contrast(${o.contrast})`;
+        ctx.drawImage(img, (img.width - sw) * o.cx, (img.height - sh) * o.cy, sw, sh, -w / 2, -h / 2, w, h);
+        ctx.filter = "none";
+        ctx.fillStyle = `rgba(242,238,226,${o.fade})`; ctx.fillRect(-w / 2, -h / 2, w, h);       // sun-bleach
+        for (const [wx, wy, a, l] of wrinkles) {                                              // paper wrinkles
+          ctx.save(); ctx.translate(wx, wy); ctx.rotate(a);
+          const gr = ctx.createLinearGradient(0, -6, 0, 6);
+          gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.45, "rgba(255,255,255,.22)"); gr.addColorStop(0.55, "rgba(0,0,0,.18)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = gr; ctx.fillRect(-w * l / 2, -6, w * l, 12); ctx.restore();
+        }
+        if (crease !== null) { ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(-w / 2, crease - 1, w, 2); ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(-w / 2, crease + 1, w, 2); }
+        ctx.globalAlpha = 0.07; ctx.fillStyle = ctx.createPattern(grain, "repeat"); ctx.fillRect(-w / 2, -h / 2, w, h); ctx.globalAlpha = 1;
+        ctx.restore();
+        ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1.5; ctx.stroke();          // fresh torn paper edge
+        if (peel) {                                                                           // a corner peeling off, showing the paper's back
+          const { sx, sy, a, bb } = peel, cx = sx * w / 2, cy = sy * h / 2;
+          ctx.beginPath(); ctx.moveTo(cx - sx * a, cy); ctx.lineTo(cx, cy - sy * bb); ctx.lineTo(cx - sx * a * 0.85, cy - sy * bb * 0.9); ctx.closePath();
+          ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 10; ctx.shadowOffsetX = -sx * 4; ctx.shadowOffsetY = -sy * 3;
+          const pg = ctx.createLinearGradient(cx, cy, cx - sx * a, cy - sy * bb);
+          pg.addColorStop(0, "#d8d3c6"); pg.addColorStop(1, "#f4f1e8"); ctx.fillStyle = pg; ctx.fill(); ctx.shadowColor = "transparent";
+        }
+      } else {
+        ctx.fillStyle = `rgb(${140 + o.layer * 14},${140 + o.layer * 14},${140 + o.layer * 14})`; ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.save(); ctx.clip();
+        for (const [wx, wy, a, l] of wrinkles) { ctx.save(); ctx.translate(wx, wy); ctx.rotate(a); ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(-w * l / 2, -2, w * l, 4); ctx.restore(); }
+        if (crease !== null) { ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(-w / 2, crease - 1.5, w, 3); }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
+}
 
 function drawPosters() {
   const W = posterCanvas.width, H = posterCanvas.height;
-  const g = posterCanvas.getContext("2d");
-  g.fillStyle = "#efeee8"; g.fillRect(0, 0, W, H);
-  if (!posterImgs.length) return;
-  const rows = S.rows, gap = 14;
-  const ph = (H - gap * (rows + 1)) / rows;
-  const cols = Math.max(2, Math.round(W / (ph * 0.7 + gap)));
-  const pw = (W - gap * cols) / cols;
-  let k = 0;
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const img = posterImgs[order[k++ % order.length]];
-    const x = gap / 2 + c * (pw + gap), y = gap + r * (ph + gap);
-    const s = Math.max(pw / img.width, ph / img.height), sw = pw / s, sh = ph / s;
-    g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, pw, ph);
-    g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(x, y + ph * 0.42, pw, 3);   // a glued-paper seam
+  const g = posterCanvas.getContext("2d"), b = bumpCanvas.getContext("2d");
+  const rnd = mulberry(posterSeed);
+  // old paper underneath: layers of glue and scraps from years of posters
+  g.fillStyle = "#d9d4c6"; g.fillRect(0, 0, W, H);
+  b.fillStyle = "rgb(110,110,110)"; b.fillRect(0, 0, W, H);
+  for (let i = 0; i < 160; i++) {
+    const w = 40 + rnd() * 380, h = 30 + rnd() * 300, x = rnd() * W, y = rnd() * H;
+    const tone = 185 + rnd() * 55;
+    g.save(); g.translate(x, y); g.rotate((rnd() - 0.5) * 0.3);
+    tracePoly(g, tornOutline(w, h, rnd, 1));
+    g.fillStyle = rnd() < 0.25 ? `hsl(${rnd() * 360},${15 + rnd() * 25}%,${62 + rnd() * 18}%)` : `rgb(${tone},${tone - 4},${tone - 14})`;
+    g.fill(); g.restore();
   }
-  posterTex.needsUpdate = true;
+  if (!posterImgs.length) { posterTex.needsUpdate = bumpTex.needsUpdate = true; return; }
+
+  let k = 0;
+  const next = () => posterImgs[order[k++ % order.length]];
+  const rowH = H / S.rows;
+  // 1) an older layer: faded, half ripped away
+  for (let x = -200; x < W; ) {
+    const h = rowH * (0.8 + rnd() * 0.35), w = h * (0.66 + rnd() * 0.12);
+    const y = (((rnd() * S.rows) | 0) * rowH) + (rnd() - 0.5) * rowH * 0.3;
+    paste(g, b, next(), x, y, w, h, (rnd() - 0.5) * 0.05, rnd, { wear: 1, sat: 0.35, bright: 1.08, contrast: 0.85, fade: 0.35 + rnd() * 0.2, cx: rnd(), cy: rnd(), layer: 0 });
+    x += w * (0.55 + rnd() * 0.5);
+  }
+  // 2) the main layer: posters in rows, a bit crooked, overlapping each other
+  for (let r = 0; r < S.rows; r++) {
+    for (let x = -rnd() * 150; x < W; ) {
+      const h = rowH * (0.86 + rnd() * 0.16), w = h * (0.68 + rnd() * 0.06);
+      const y = r * rowH + (rowH - h) / 2 + (rnd() - 0.5) * rowH * 0.06;
+      paste(g, b, next(), x, y, w, h, (rnd() - 0.5) * 0.035, rnd, { wear: 0.25 + rnd() * 0.55, sat: 0.75 + rnd() * 0.25, bright: 1, contrast: 0.95, fade: 0.04 + rnd() * 0.16, cx: 0.5, cy: 0.45, layer: 1 });
+      x += w * (0.9 + rnd() * 0.12);
+    }
+  }
+  // 3) a few fresh posters slapped on top
+  for (let i = 0; i < 2 + S.rows; i++) {
+    const h = rowH * (0.7 + rnd() * 0.5), w = h * 0.7;
+    paste(g, b, next(), rnd() * W, rnd() * (H - h), w, h, (rnd() - 0.5) * 0.06, rnd, { wear: 0.05 + rnd() * 0.2, sat: 1, bright: 1.02, contrast: 1, fade: 0.02, cx: 0.5, cy: 0.45, layer: 2 });
+  }
+  // 4) scraps of white paper where something was ripped off, and bits of tape
+  for (let i = 0; i < 26; i++) {
+    const w = 20 + rnd() * 140, h = 14 + rnd() * 90, x = rnd() * W, y = rnd() * H;
+    for (const ctx of [g, b]) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate((rnd() - 0.5) * 0.6);
+      tracePoly(ctx, tornOutline(w, h, rnd, 1));
+      ctx.fillStyle = ctx === g ? `rgba(244,241,232,${0.75 + rnd() * 0.25})` : "rgb(185,185,185)"; ctx.fill(); ctx.restore();
+    }
+  }
+  // 5) weather: rain streaks, sun-bleached top, dirt splashed up from the pavement, grain
+  for (let i = 0; i < 140; i++) {
+    const x = rnd() * W, y = rnd() * H * 0.7, l = 80 + rnd() * 600, w = 2 + rnd() * 9;
+    const gr = g.createLinearGradient(0, y, 0, y + l);
+    const a = 0.03 + rnd() * 0.07;
+    gr.addColorStop(0, "rgba(60,55,45,0)"); gr.addColorStop(0.3, `rgba(60,55,45,${a})`); gr.addColorStop(1, "rgba(60,55,45,0)");
+    g.fillStyle = gr; g.fillRect(x, y, w, l);
+  }
+  let gr = g.createLinearGradient(0, 0, 0, H * 0.25);
+  gr.addColorStop(0, "rgba(255,252,240,.18)"); gr.addColorStop(1, "rgba(255,252,240,0)"); g.fillStyle = gr; g.fillRect(0, 0, W, H * 0.25);
+  gr = g.createLinearGradient(0, H * 0.78, 0, H);
+  gr.addColorStop(0, "rgba(80,68,50,0)"); gr.addColorStop(1, "rgba(80,68,50,.42)"); g.fillStyle = gr; g.fillRect(0, H * 0.78, W, H * 0.22);
+  for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(70,60,45,${rnd() * 0.25})`; g.beginPath(); g.arc(rnd() * W, H - Math.pow(rnd(), 2) * H * 0.18, 1 + rnd() * 4, 0, 7); g.fill(); }
+  g.globalAlpha = 0.05; g.fillStyle = g.createPattern(grain, "repeat"); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+  posterTex.needsUpdate = bumpTex.needsUpdate = true;
 }
 async function loadPosters() {
   const list = await fetch("posters/posters.json").then((r) => r.json());
@@ -280,7 +423,7 @@ async function loadPosters() {
   order = posterImgs.map((_, i) => i);
   shuffle();
 }
-function shuffle() { for (let i = order.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [order[i], order[j]] = [order[j], order[i]]; } drawPosters(); render(); }
+function shuffle() { for (let i = order.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [order[i], order[j]] = [order[j], order[i]]; } posterSeed = (Math.random() * 1e9) | 0; drawPosters(); render(); }
 
 /* ---------- camera from state ---------- */
 const UP = new THREE.Vector3(0, 1, 0);
