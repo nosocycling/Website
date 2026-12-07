@@ -1,18 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { Gochi_Hand, Modak } from "next/font/google";
+import { Gochi_Hand } from "next/font/google";
 import { useLayoutEffect, useRef, useState } from "react";
+import { NosoLettering } from "./NosoLettering";
 import { createColumnScene, type ColumnView } from "./column-scene";
 
 const gochi = Gochi_Hand({ weight: "400", subsets: ["latin"], display: "swap" });
-// fat, soft, blobby letters like the NOSO logo
-const modak = Modak({ weight: "400", subsets: ["latin"], display: "swap" });
 
 // Angle chosen in the column studio (public/studio/index.html → "Winkel kopieren").
 // The background photo was generated from the same angle, so both layers line up.
 const VIEW: ColumnView = { orbit: -22, dist: 1.9, camH: 0.57, tgtH: 1.65, shift: 1.44, lens: 10, roll: 18, spin: 184, rows: 3 };
-const PHOTO_ASPECT = 1.5; // public/hero/bahnhofstrasse.jpg is 3:2
+const PHOTO_ASPECT = 1.5; // public/hero/bahnhofstrasse-2.jpg is 3:2
 const OVERHANG = 0.14; // how far below the photo the column canvas reaches (share of the photo height)
 const FADE = 0.09; // the overhanging base fades out over this share of the photo height
 const fadeMask = `linear-gradient(to bottom, #000 ${((1 + OVERHANG - FADE) / (1 + OVERHANG)) * 100}%, transparent)`;
@@ -62,7 +61,7 @@ export function ColumnHero() {
       {/* black-and-white Bahnhofstrasse, cropped to the hero */}
       <div className="absolute inset-0 overflow-hidden bg-neutral-800">
         <div className="absolute" style={rect}>
-          <Image src="/hero/bahnhofstrasse.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
+          <Image src="/hero/bahnhofstrasse-2.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
         </div>
         <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/10 to-transparent" />
       </div>
@@ -81,13 +80,16 @@ export function ColumnHero() {
       </div>
 
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-start px-6 pt-[7svh] sm:justify-center sm:px-12 sm:pt-0 lg:px-20">
-        <h1
-          className={`${modak.className} -rotate-[3deg] text-[clamp(3.8rem,10.5vw,10rem)] leading-[0.78] text-white`}
-          style={{ WebkitTextStroke: "0.05em #111", paintOrder: "stroke fill", textShadow: "0.03em 0.05em 0 #111" }}
-        >
-          Not for <span className="text-[var(--accent)]">sale.</span>
-          <br />
-          For riders.
+        <h1 className="w-[min(92vw,46rem)] lg:w-[min(52vw,52rem)]">
+          <span className="sr-only">Not for sale. For riders.</span>
+          <NosoLettering
+            className="h-auto w-full"
+            gradientSrc="/brand/lake-wave.jpg"
+            lines={[
+              [{ text: "Not for ", fill: "gradient" }, { text: "sale.", fill: "#F15374" }],
+              [{ text: "For riders.", fill: "gradient" }],
+            ]}
+          />
         </h1>
       </div>
 
