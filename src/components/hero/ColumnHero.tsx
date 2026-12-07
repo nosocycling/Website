@@ -11,7 +11,7 @@ const gochi = Gochi_Hand({ weight: "400", subsets: ["latin"], display: "swap" })
 // Angle chosen in the column studio (public/studio/index.html → "Winkel kopieren").
 // The background photo was generated from the same angle, so both layers line up.
 const VIEW: ColumnView = { orbit: -22, dist: 1.9, camH: 0.57, tgtH: 1.65, shift: 1.44, lens: 10, roll: 18, spin: 184, rows: 3 };
-const PHOTO_ASPECT = 1.5; // public/hero/bahnhofstrasse-2.jpg is 3:2
+const PHOTO_ASPECT = 1.5; // public/hero/bahnhofstrasse-3.jpg is 3:2
 const OVERHANG = 0.14; // how far below the photo the column canvas reaches (share of the photo height)
 const FADE = 0.09; // the overhanging base fades out over this share of the photo height
 const fadeMask = `linear-gradient(to bottom, #000 ${((1 + OVERHANG - FADE) / (1 + OVERHANG)) * 100}%, transparent)`;
@@ -61,12 +61,7 @@ export function ColumnHero() {
       {/* black-and-white Bahnhofstrasse, cropped to the hero */}
       <div className="absolute inset-0 overflow-hidden bg-neutral-800">
         <div className="absolute" style={rect}>
-          <Image src="/hero/bahnhofstrasse-2.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
-          {/* the Lake Wave gradient from the NOSO design files, laid softly over the black-and-white street */}
-          <div
-            className="absolute inset-0 opacity-55 mix-blend-soft-light"
-            style={{ background: "url(/brand/lake-wave.jpg) center / cover" }}
-          />
+          <Image src="/hero/bahnhofstrasse-3.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
         </div>
         <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/10 to-transparent" />
       </div>
