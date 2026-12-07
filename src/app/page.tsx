@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { collections } from "@/data/collections";
 import { ImagePlaceholder, PlaceholderBadge } from "@/components/Placeholder";
+import { ColumnHero } from "@/components/hero/ColumnHero";
 
 const steps = [
   { n: "01", title: "Mitfahren", text: "Komm an einen NOSO Group Ride. Danach bekommst du einen Zugangscode." },
@@ -11,27 +12,20 @@ const steps = [
 export default function Home() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-foreground/10">
-        <div className="mx-auto max-w-6xl px-5 py-24 sm:py-36">
-          <PlaceholderBadge label="Platzhalter-Text" />
-          <h1 className="mt-6 text-6xl font-black uppercase leading-[0.85] tracking-tighter sm:text-9xl">
-            Not for
-            <br />
-            <span className="text-[var(--accent)]">sale.</span>
-            <br />
-            For riders.
-          </h1>
-          <p className="mt-8 max-w-xl text-lg text-foreground/70">
-            NOSO ist eine Community-Brand. Unser Kit kannst du nur bestellen, wenn du Teil der Community bist.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Link href="/lookbook" className="rounded-full bg-[var(--accent)] px-7 py-3 font-bold uppercase tracking-wide text-black hover:opacity-80">
-              Lookbook ansehen
-            </Link>
-            <Link href="/rides" className="rounded-full border border-foreground/30 px-7 py-3 font-bold uppercase tracking-wide hover:border-foreground">
-              Wie komme ich rein?
-            </Link>
-          </div>
+      <ColumnHero />
+
+      <section className="mx-auto max-w-6xl px-5 pb-20 pt-28 sm:pt-36">
+        <PlaceholderBadge label="Platzhalter-Text" />
+        <p className="mt-6 max-w-xl text-lg text-foreground/70">
+          NOSO ist eine Community-Brand. Unser Kit kannst du nur bestellen, wenn du Teil der Community bist.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-4">
+          <Link href="/lookbook" className="rounded-full bg-[var(--accent)] px-7 py-3 font-bold uppercase tracking-wide text-black hover:opacity-80">
+            Lookbook ansehen
+          </Link>
+          <Link href="/rides" className="rounded-full border border-foreground/30 px-7 py-3 font-bold uppercase tracking-wide hover:border-foreground">
+            Wie komme ich rein?
+          </Link>
         </div>
       </section>
 

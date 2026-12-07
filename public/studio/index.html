@@ -94,6 +94,7 @@
   <h2>Export für Codex</h2>
   <div class="row"><button class="main" id="dlImg">Bild laden (PNG)</button></div>
   <div class="row" style="margin-top:6px"><button id="dlMask">Maske laden</button><button id="copyPrompt">Prompt kopieren</button></div>
+  <div class="row" style="margin-top:6px"><button id="dlPlate">Hintergrund ohne Säule (3:2)</button></div>
   <p class="hint">Bild = Blockout mit deinem Winkel. Maske = Säule weiss, Rest schwarz (sagt Codex, was scharf bleiben soll).</p>
   <textarea id="prompt"></textarea>
 
@@ -484,8 +485,12 @@ frame.addEventListener("pointerup", endDrag); frame.addEventListener("pointercan
 frame.addEventListener("wheel", (e) => { e.preventDefault(); S.dist = clamp(S.dist * (1 + e.deltaY * 0.001), 0.9, 20); syncUI(); save(); render(); }, { passive: false });
 
 /* ---------- export ---------- */
-function snapshot(longSide, mask = false) {
-  const ar = parseFloat(S.aspect);
+// mode: "full" (everything), "mask" (column white on black), "plate" (street without the column).
+// arOverride renders another frame with the same horizontal field of view (e.g. 1.5 = 3:2 for image generators).
+function snapshot(longSide, mode = "full", arOverride) {
+  const mask = mode === "mask" || mode === true;
+  const ar = arOverride || parseFloat(S.aspect);
+  if (mode === "plate") column.visible = false;
   const w = ar >= 1 ? longSide : Math.round(longSide * ar), h = ar >= 1 ? Math.round(longSide / ar) : longSide;
   const prev = { pr: renderer.getPixelRatio(), size: renderer.getSize(new THREE.Vector2()) };
   const saved = [];
@@ -499,13 +504,16 @@ function snapshot(longSide, mask = false) {
   renderer.render(scene, camera);
   const url = renderer.domElement.toDataURL("image/png");
   if (mask) { env.visible = true; scene.background = SKY; saved.forEach(([o, m]) => (o.material = m)); }
+  column.visible = true;
   renderer.setPixelRatio(prev.pr); renderer.setSize(prev.size.x, prev.size.y, false); render();
   return url;
 }
 function download(url, name) { const a = document.createElement("a"); a.href = url; a.download = name; a.click(); }
 const stamp = () => `${S.lens}mm-h${S.camH.toFixed(2)}-o${S.orbit}`;
 $("dlImg").addEventListener("click", () => { download(snapshot(3000), `noso-saeule-${stamp()}.png`); toast("Bild gespeichert"); });
-$("dlMask").addEventListener("click", () => { download(snapshot(3000, true), `noso-saeule-${stamp()}-maske.png`); toast("Maske gespeichert"); });
+$("dlMask").addEventListener("click", () => { download(snapshot(3000, "mask"), `noso-saeule-${stamp()}-maske.png`); toast("Maske gespeichert"); });
+$("dlPlate").addEventListener("click", () => { download(snapshot(1536, "plate", 1.5), `noso-strasse-${stamp()}-ohne-saeule.png`); toast("Hintergrund gespeichert"); });
+window.__studio = { get state() { return { ...S }; }, setView(v) { Object.assign(S, v); save(); syncUI(); layout(); }, snapshot };
 
 function promptText() {
   return `Use the first attached image as the exact composition: same camera position, same ${S.lens} mm wide-angle lens, same low angle looking up, same framing. It is a grey 3D block-out of Bahnhofstrasse in Zurich (trees, tram tracks and overhead tram wires, stone shop buildings, a blue-and-white Zurich tram in the distance).
