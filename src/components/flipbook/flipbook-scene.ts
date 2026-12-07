@@ -42,7 +42,7 @@ type Sheet = {
   dir: 1 | -1; // which way it is turning (decides how the paper curls)
   grabY: number; // -1 bottom corner … 1 top corner
   meshes: THREE.Mesh[];
-  curl: Curl | null; // set while the paper is held, peeled or released by hand
+  curl: Curl | null; // set while the paper is held or released by hand
   curlAnim: { fx: number; fy: number; tx: number; ty: number; start: number; dur: number; end?: () => void; via?: [number, number] } | null;
 };
 
@@ -316,7 +316,7 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
     return [px, py];
   }
 
-  // move the held point somewhere over time (release, peel, click-turn)
+  // move the held point somewhere over time (release, click-turn)
   // via: bend the path through a control point and run it in one smooth sweep
   function curlTo(s: Sheet, tx: number, ty: number, dur: number, end?: () => void, via?: [number, number]) {
     const c = s.curl!;
@@ -406,7 +406,7 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
     dirty = true;
   }
 
-  /* ---------- pointer: click, drag to turn, hover peel, pan when zoomed ---------- */
+  /* ---------- pointer: click, drag to turn, pan when zoomed ---------- */
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const plane = new THREE.Plane();
@@ -436,11 +436,7 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
   } | null;
   let drag: Drag = null;
   let panning: { x: number; y: number; px: number; py: number } | null = null;
-  let peel: Sheet | null = null;
   let offY = 0; // grab point → fold anchor
-  type PeelPose = { gy: number; depth: number; dy: number };
-  let peelAim: PeelPose | null = null; // where the hover lift wants to be
-  let peelNow: PeelPose = { gy: 0, depth: 0, dy: 0 }; // where it is
 
   const onPage = (p: THREE.Vector3) => Math.abs(p.y) <= H / 2 + PAD && Math.abs(p.x) <= W + PAD;
   const clampY = (y: number) => THREE.MathUtils.clamp(y, -H / 2, H / 2);
@@ -479,7 +475,7 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
       const gy = y0 + (Math.sign(y0) * H / 2 - y0) * pull;
       offY = gy - y0;
       if (s.curl && catchable) {
-        // already peeling: keep the paper where it is and carry on from there
+        // caught while falling back: keep the paper where it is and carry on from there
         s.curlAnim = null;
         s.curl.gx = gx;
         s.curl.gy = gy;
@@ -491,7 +487,6 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
     s.grabY = THREE.MathUtils.clamp(p.y / (H / 2), -1, 1);
     s.dir = side;
     drag = { sheet: s, target: right ? cur + 1 : cur - 1, x0: e.clientX, y0: e.clientY, moved: false, lastX: side * p.x, lastT: performance.now(), vx: 0, aim: null };
-    peel = null;
     capture(e);
   }
 
@@ -524,34 +519,8 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
       dirty = true;
       return;
     }
-    // hover near the outer edge: the paper lifts there and follows the pointer a little
-    let want: Sheet | null = null;
-    if (p && onPage(p) && Math.abs(p.x) > W * 0.86) {
-      const s = p.x > 0 ? sheets[cur] : sheets[cur - 1];
-      if (s && !s.hard && s.t === s.to && (!s.curlAnim || s === peel)) want = s;
-    }
+    // just hovering never moves the paper; it only shows that the page can be taken
     canvas.style.cursor = p && onPage(p) && (p.x > 0 ? cur < S : cur > 0) ? "grab" : "";
-    if (peel && peel !== want) {
-      const old = peel;
-      curlTo(old, old.curl!.gx, old.curl!.gy, 400, () => settle(old, old.index < cur));
-    }
-    if (want && p) {
-      const side: 1 | -1 = p.x > 0 ? 1 : -1;
-      const gy = clampY(p.y);
-      if (want !== peel || !want.curl) {
-        want.curl = { gx: W, gy, px: W, py: gy, side };
-        want.curlAnim = null;
-        peelNow = { gy, depth: 0, dy: 0 };
-      }
-      // the edge lifts a little where the pointer is, a touch more at the corners;
-      // the loop eases towards this, so the paper never jumps
-      const corner = Math.abs(gy) / (H / 2);
-      const depth = 0.04 * W + Math.min(0.02 * W, Math.max(0, side * p.x - W * 0.86) * 0.15);
-      const dy = -Math.sign(gy) * corner * corner * depth * Math.tan(THREE.MathUtils.degToRad(18));
-      peelAim = { gy, depth, dy };
-    }
-    peel = want;
-    if (!peel) peelAim = null;
   }
 
   function onUp(e: PointerEvent) {
@@ -611,11 +580,6 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
 
   function onLeave() {
     canvas.style.cursor = "";
-    if (peel && !drag) {
-      const old = peel;
-      curlTo(old, old.curl!.gx, old.curl!.gy, 400, () => settle(old, old.index < cur));
-      peel = null;
-    }
   }
 
   canvas.addEventListener("pointerdown", onDown);
@@ -657,21 +621,6 @@ export function createFlipbook(canvas: HTMLCanvasElement, pageUrls: string[], on
           s.curlAnim = null;
           A.end?.();
         }
-        continue;
-      }
-      if (s === peel && peelAim && s.curl && !drag) {
-        // hover lift: ease where the paper is held, how deep and how much it leans
-        const f = 1 - Math.exp(-dt * 9);
-        peelNow.gy += (peelAim.gy - peelNow.gy) * f;
-        peelNow.depth += (peelAim.depth - peelNow.depth) * f;
-        peelNow.dy += (peelAim.dy - peelNow.dy) * f;
-        s.curl.gx = W;
-        s.curl.gy = peelNow.gy;
-        s.curl.px = W - peelNow.depth;
-        s.curl.py = peelNow.gy + peelNow.dy;
-        pose(s);
-        moving = true;
-        for (const m of s.meshes) m.castShadow = true;
         continue;
       }
       if (drag?.sheet === s) {
