@@ -240,7 +240,7 @@ const band = model.band;
 { // soft reflections for the painted iron
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.45;
+  scene.environmentIntensity = 0.25;
 }
 
 /* ---------- posters wrapped around the band ---------- */
@@ -437,7 +437,7 @@ function applyCamera(aspect) {
   camera.lookAt(target);
   camera.rotateZ(THREE.MathUtils.degToRad(S.roll));
   camera.fov = vfov(S.lens, aspect); camera.aspect = aspect; camera.updateProjectionMatrix();
-  column.rotation.y = THREE.MathUtils.degToRad(S.spin);
+  model.rotor.rotation.y = THREE.MathUtils.degToRad(S.spin);
   scene.fog = $("fogChk").checked ? new THREE.Fog(SKY, 35, 170) : null;
 }
 

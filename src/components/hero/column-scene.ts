@@ -39,7 +39,7 @@ export function createColumnScene(canvas: HTMLCanvasElement, view: ColumnView, p
   const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
   scene.environment = envMap;
-  scene.environmentIntensity = 0.45;
+  scene.environmentIntensity = 0.25;
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8f8f8a, 0.8));
   const sun = new THREE.DirectionalLight(0xffffff, 2.1);
@@ -165,7 +165,7 @@ export function createColumnScene(canvas: HTMLCanvasElement, view: ColumnView, p
       velocity *= Math.pow(0.04, dt); // throw slows down within about a second
       angle += (idleSpeed + velocity) * dt;
     }
-    column.rotation.y = angle;
+    model.rotor.rotation.y = angle;
     renderer.render(scene, camera);
     raf = requestAnimationFrame(loop);
   }

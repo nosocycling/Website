@@ -272,13 +272,15 @@ function friezeMaps() {
 export function buildColumn() {
     const group = new THREE.Group();
     const textures = [];
+    const rotor = new THREE.Group(); // the part that turns
+    group.add(rotor);
     const keep = (t) => (textures.push(t), t);
     const paint = paintMaps(21);
     keep(paint.map);
     keep(paint.rough);
     const iron = new THREE.MeshPhysicalMaterial({
         color: 0xffffff, map: paint.map, roughnessMap: paint.rough, roughness: 0.62, metalness: 0.25,
-        clearcoat: 0.25, clearcoatRoughness: 0.5,
+        clearcoat: 0.15, clearcoatRoughness: 0.6,
     });
     const granite = new THREE.MeshStandardMaterial({ map: keep(graniteMap()), roughness: 0.78, metalness: 0 });
     const scales = scaleMaps();
@@ -286,7 +288,7 @@ export function buildColumn() {
     keep(scales.bump);
     const domeMat = new THREE.MeshPhysicalMaterial({
         map: scales.map, bumpMap: scales.bump, bumpScale: 3, roughness: 0.5, metalness: 0.3,
-        clearcoat: 0.3, clearcoatRoughness: 0.45,
+        clearcoat: 0.18, clearcoatRoughness: 0.55,
     });
     const frieze = friezeMaps();
     keep(frieze.map);
@@ -296,12 +298,14 @@ export function buildColumn() {
     const add = (geo, mat) => {
         const m = new THREE.Mesh(geo, mat);
         m.castShadow = m.receiveShadow = true;
-        group.add(m);
+        rotor.add(m);
         return m;
     };
     const HALF = Math.PI / 2;
-    /* foot: granite plinth with a chamfered edge */
-    add(profile().p(0, 0).p(0.79, 0).p(0.79, 0.045).p(0.775, 0.06).p(0, 0.06).build(), granite);
+    /* foot: granite plinth with a chamfered edge. It stands still; everything above it turns. */
+    const plinth = new THREE.Mesh(profile().p(0, 0).p(0.79, 0).p(0.79, 0.045).p(0.775, 0.06).p(0, 0.06).build(), granite);
+    plinth.castShadow = plinth.receiveShadow = true;
+    group.add(plinth);
     /* cast-iron foot: base fillet, a torus, a cove, a panelled drum and an ovolo cap */
     add(profile()
         .p(0, 0.06).p(0.745, 0.06).p(0.745, 0.075)
@@ -437,13 +441,14 @@ export function buildColumn() {
         l.position.z = 0.06;
         l.rotation.x = 0.55; // lean outwards
         pivot.add(l);
-        group.add(pivot);
+        rotor.add(pivot);
     }
     const ball = add(new THREE.SphereGeometry(0.055, 32, 16), iron);
     ball.position.y = Y + 0.2;
     add(profile().p(0, Y + 0.245).p(0.02, Y + 0.245).p(0.012, Y + 0.27).smooth([[0.006, Y + 0.33]]).p(0, Y + 0.37).build(16), iron);
     return {
         group,
+        rotor,
         band,
         bandMaterial,
         dispose() {
