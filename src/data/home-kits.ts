@@ -10,7 +10,7 @@ export const PIECES: { id: Piece; label: string; price: number; image: string; a
   { id: "jersey", label: "Trikot", price: 70, image: "/pieces/jersey.webp", alt: "NOSO Trikot von vorne" },
   { id: "gilet", label: "Weste", price: 80, image: "/pieces/gilet.webp", alt: "NOSO Weste mit blauem Muster" },
   { id: "jacket", label: "Jacke", price: 90, image: "/pieces/jacket.webp", alt: "Weisse NOSO Jacke mit Logo" },
-  { id: "bib", label: "Bib", price: 100, image: "/pieces/bib.webp", alt: "Schwarze NOSO Bib mit Sternen am Bein" },
+  { id: "bib", label: "Bib", price: 100, image: "/pieces/bib.webp", alt: "Orange NOSO Bib mit grossem Logo am Bein" },
 ];
 
 export type HomeKit = {
@@ -26,19 +26,19 @@ export const HOME_KITS: HomeKit[] = [
   {
     name: "Spring Leaf",
     photo: "spring-leaf",
-    alt: "Fahrer im grün-blau gemusterten NOSO Kit Spring Leaf fährt durch eine Kurve",
+    alt: "Fahrer im grün-blau gemusterten NOSO Kit Spring Leaf fährt auf dem Hinterrad",
     pieces: ["jersey", "gilet", "jacket", "bib"],
   },
   {
     name: "Blue White",
     photo: "blue-white",
-    alt: "Fahrer im weiss-blauen NOSO Kit fährt am Rennvelo, ganzer Körper",
+    alt: "Lachender Fahrer in der hellblauen NOSO Weste mit Sternenmuster und weisser Bib",
     pieces: ["jersey", "gilet", "jacket", "bib"],
   },
   {
-    name: "Brown",
-    photo: "brown",
-    alt: "Fahrerin im braunen NOSO Kit steht neben einem Fahrer im hellblauen Kit, beide mit Velo",
+    name: "White Star",
+    photo: "white-star",
+    alt: "Fahrer im weissen NOSO Kit White Star mit blauen Sternen an der Bib fährt am Rennvelo",
     pieces: ["jersey", "gilet", "jacket", "bib"],
   },
 ];
