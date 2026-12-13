@@ -1,11 +1,10 @@
-import { Suspense } from "react";
 import { LookbookTeaser } from "@/components/lookbook/LookbookTeaser";
 import { CalendarList } from "@/components/calendar/CalendarList";
 import { HeroStrip } from "@/components/hero/HeroStrip";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import StickerPeel from "@/components/sticker/StickerPeel";
 import { FriendsJoin } from "@/components/friends/FriendsJoin";
-import { NextRideDate, NEXT_RIDE_FALLBACK } from "@/components/friends/NextRideDate";
+import { NextRideDate } from "@/components/friends/NextRideDate";
 
 export default function Home() {
   return (
@@ -56,13 +55,7 @@ export default function Home() {
       <LookbookTeaser />
 
       {/* 4 · NOSO joinen */}
-      <FriendsJoin
-        date={
-          <Suspense fallback={NEXT_RIDE_FALLBACK}>
-            <NextRideDate />
-          </Suspense>
-        }
-      />
+      <FriendsJoin date={<NextRideDate />} />
 
       {/* 5 · Kalender: nächste Termine, .ics pro Termin, Abo */}
       <CalendarList />

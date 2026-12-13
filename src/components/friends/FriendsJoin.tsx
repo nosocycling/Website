@@ -229,7 +229,7 @@ export function FriendsJoin({ date }: { date: ReactNode }) {
   }, []);
 
   return (
-    <section id="join" ref={sectionRef} className="relative h-[480vh] bg-white" aria-label="Wie du ein NOSO Friend wirst">
+    <section id="join" ref={sectionRef} className="relative h-[480vh] bg-white" aria-label="Wie du Teil der NOSO Community wirst">
       <div ref={stageRef} className="sticky top-0 h-[100svh] overflow-hidden">
         {/* the cyclist */}
         <div ref={riderRef} className="absolute left-0 top-0 origin-top-left drop-shadow-[0_6px_10px_rgba(0,0,0,0.18)] will-change-transform" aria-hidden>
@@ -260,32 +260,32 @@ export function FriendsJoin({ date }: { date: ReactNode }) {
           ref={bannerRef}
           className={`${anton.className} absolute left-0 top-0 origin-top-left whitespace-nowrap bg-black px-[0.45em] py-[0.12em] uppercase leading-[1.15] text-white will-change-transform`}
         >
-          Join the next ride to become a friend
+          Wird au du Teil vode Community
         </div>
 
         {/* text */}
         <div ref={textRef} className="pointer-events-none absolute text-black">
           <p data-line className={`${gochi.className} -rotate-2 text-2xl text-[#f15374] opacity-0 sm:text-3xl`}>
-            from friends for friends
+            vo Fründe für Fründe
           </p>
           <h2 data-line className={`${anton.className} mt-2 text-[clamp(2rem,4.4vw,4.2rem)] uppercase leading-[0.95] opacity-0`}>
-            We only give our banger kits to friends.
+            Bstelle chasch nume öbis, wenn en Teil vo NOSO bisch.
           </h2>
           <p data-line className="mt-5 text-[clamp(1.05rem,1.5vw,1.4rem)] leading-snug opacity-0">
-            Join the next group ride on <strong className="whitespace-nowrap">{date}</strong> and become a friend.
+            Chum mit uf de nöchsti Group Ride am <strong className="whitespace-nowrap">{date}</strong>.
           </p>
           <p data-line className="mt-3 text-[clamp(1.05rem,1.5vw,1.4rem)] leading-snug opacity-0">
-            If you know a{" "}
+            Du kennsch öber vo{" "}
             {/* eslint-disable-next-line @next/next/no-img-element -- inline wordmark, sized by the text */}
-            <img src="/brand/noso-logo-black.svg" alt="NOSO" className="-mx-[0.12em] inline-block h-[1.3em] w-auto align-[-0.38em]" /> friend,
-            ask them to invite you.
+            <img src="/brand/noso-logo-black.svg" alt="NOSO" className="-ml-[0.12em] -mr-[0.3em] inline-block h-[1.3em] w-auto align-[-0.38em]" />?
+            Frög für eh Ihladig.
           </p>
           <div data-line className="mt-6 flex flex-wrap gap-3 opacity-0">
-            <Link href="/rides" className="rounded-full bg-black px-6 py-2.5 text-sm font-bold uppercase tracking-wide text-white hover:opacity-80">
-              Next group rides
-            </Link>
-            <Link href="/join" className="rounded-full border border-black/30 px-6 py-2.5 text-sm font-bold uppercase tracking-wide hover:border-black">
-              I have an invite code
+            <a href="#kalender" className="pointer-events-auto rounded-full bg-black px-6 py-2.5 text-sm font-bold uppercase tracking-wide text-white hover:opacity-80">
+              Zum Kalender
+            </a>
+            <Link href="/join" className="pointer-events-auto rounded-full border border-black/30 px-6 py-2.5 text-sm font-bold uppercase tracking-wide hover:border-black">
+              Ich ha en Ihladigscode
             </Link>
           </div>
         </div>

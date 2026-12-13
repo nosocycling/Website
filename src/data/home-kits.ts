@@ -30,8 +30,8 @@ export const HOME_KITS: HomeKit[] = [
     pieces: ["jersey", "gilet", "jacket", "bib"],
   },
   {
-    name: "Blue White",
-    photo: "blue-white",
+    name: "Water Spider",
+    photo: "water-spider",
     alt: "Lachender Fahrer in der hellblauen NOSO Weste mit Sternenmuster und weisser Bib",
     pieces: ["jersey", "gilet", "jacket", "bib"],
   },

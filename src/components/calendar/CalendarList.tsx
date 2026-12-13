@@ -102,11 +102,11 @@ export function CalendarList() {
 
   return (
     <section id="kalender" aria-labelledby="kalender-title" className="mx-auto max-w-3xl px-5 py-20">
-      <p className="font-salted -rotate-2 text-xl text-[var(--accent)]">kommsch mit?</p>
+      <p className="font-salted -rotate-2 text-xl text-[var(--accent)]">chunsch mit?</p>
       <h2 id="kalender-title" className="mt-2 text-[clamp(2.5rem,11vw,5rem)] font-black uppercase leading-[0.9] tracking-tighter">
         Kalender
       </h2>
-      <p className="mt-3 max-w-md text-foreground/60">Rides, Events und Bestellschluss. Tipp auf einen Termin für alle Infos.</p>
+      <p className="mt-3 max-w-md text-foreground/60">Rides, Events und Bestellfenster. Tipp auf einen Termin für alle Infos.</p>
 
       <ul className="mt-8 rounded-3xl bg-neutral-100 px-4 sm:px-6">
         {shown.map((e) => (
