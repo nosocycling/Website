@@ -22,7 +22,7 @@ export function LookbookTeaser() {
       <ul className="mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-4 [scrollbar-width:none] md:mx-auto md:grid md:max-w-6xl md:grid-cols-3 md:gap-5 md:overflow-visible [&::-webkit-scrollbar]:hidden">
         {HOME_KITS.map((k) => (
           <li key={k.name} className="w-[78%] shrink-0 snap-center sm:w-[46%] md:w-auto">
-            <Link href="/lookbook" className="group block">
+            <Link href={`/lookbook#${k.photo}`} className="group block">
               <div className="relative overflow-hidden rounded-2xl bg-neutral-200">
                 {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP */}
                 <img
