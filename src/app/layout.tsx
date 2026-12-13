@@ -24,6 +24,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="de" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <head>
+        {/* Adobe Fonts (Typekit): Schrift "Salted" für Logo-Schriftzug und Hero-Titel */}
+        <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://use.typekit.net/spe5rxg.css" />
+      </head>
       <body className="flex min-h-full flex-col">
         <HideOnHome>
           <OrderWindowBanner />
