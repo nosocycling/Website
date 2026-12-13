@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { collections } from "@/data/collections";
-import { ImagePlaceholder } from "@/components/Placeholder";
+import { LookbookTeaser } from "@/components/lookbook/LookbookTeaser";
 import { HeroStrip } from "@/components/hero/HeroStrip";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import StickerPeel from "@/components/sticker/StickerPeel";
@@ -53,21 +52,8 @@ export default function Home() {
         </Link>
       </section>
 
-      {/* 3 · Lookbook · ALTER PLATZHALTER, wird als nächste Section neu gebaut */}
-      <section className="mx-auto max-w-6xl px-5 py-20">
-        <h2 className="text-sm font-bold uppercase tracking-widest text-foreground/50">Kollektionen</h2>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2">
-          {collections.map((c) => (
-            <Link key={c.slug} href={`/lookbook/${c.slug}`} className="group block">
-              <ImagePlaceholder color={c.accent} label={`${c.name} Key Visual`} className="aspect-[4/5] rounded-2xl transition group-hover:scale-[0.98]" />
-              <div className="mt-4 flex items-baseline justify-between">
-                <h3 className="text-3xl font-black uppercase tracking-tighter">{c.name}</h3>
-                <span className="text-sm text-foreground/50">{c.season}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* 3 · Lookbook: drei Kits, Produktion, Katalog-Cover */}
+      <LookbookTeaser />
 
       {/* 4 · NOSO joinen */}
       <FriendsJoin
