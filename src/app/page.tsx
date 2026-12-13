@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { LookbookTeaser } from "@/components/lookbook/LookbookTeaser";
 import { HeroStrip } from "@/components/hero/HeroStrip";
@@ -44,12 +43,12 @@ export default function Home() {
           Das wollen wir ändern. Fair bepreiste Kits, nur auf Bestellung gemacht, und eine Community, mit der du
           jeden Sonntag fährst.
         </p>
-        <Link
-          href="/join"
+        <a
+          href="#join"
           className="mt-8 inline-block rounded-full bg-[var(--accent)] px-7 py-3 font-bold uppercase tracking-wide text-black hover:opacity-80"
         >
           Werde Teil der Community
-        </Link>
+        </a>
       </section>
 
       {/* 3 · Lookbook: drei Kits, Produktion, Katalog-Cover */}

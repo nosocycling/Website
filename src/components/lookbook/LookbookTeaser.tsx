@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { HOME_KITS, PRODUCTION_FACTS } from "@/data/home-kits";
+import { HOME_KITS, PIECES, PRODUCTION_FACTS, priceOf } from "@/data/home-kits";
 
 /*
- * Section 3 on the homepage: three kits with prices, how production works, and the lookbook cover as the way in.
- * No JavaScript: on phones the kits are a row you swipe through (scroll snap), on wide screens three columns.
+ * Section 3 on the homepage: three kits, the prices (a big selling point, so loud and clear) and how
+ * production works. No JavaScript: on phones the kits are a row you swipe through (scroll snap),
+ * on wide screens three columns.
  */
 
-const chf = (n: number) => `CHF ${n.toLocaleString("de-CH")}`;
+const BASE = priceOf("jersey") + priceOf("bib"); // jersey + bib, the kit most people start with
+const FULL = PIECES.reduce((sum, p) => sum + p.price, 0);
 
 export function LookbookTeaser() {
   return (
@@ -38,26 +40,54 @@ export function LookbookTeaser() {
                   className="aspect-[3/4] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                 />
                 <span
-                  className="absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide text-black"
+                  className="absolute left-3 top-3 rounded-full px-3 py-1.5 text-sm font-black uppercase tracking-tight text-black shadow-sm"
                   style={{ background: k.tint }}
                 >
-                  {k.price === null ? "Preis folgt" : chf(k.price)}
+                  ab CHF {BASE}.–
                 </span>
               </div>
               <div className="mt-3 flex items-baseline justify-between gap-3">
                 <h3 className="text-2xl font-black uppercase tracking-tighter">{k.name}</h3>
                 <span className="text-sm font-bold uppercase tracking-wide text-foreground/50 transition group-hover:text-foreground">Ansehen →</span>
               </div>
-              <p className="mt-1 text-sm text-foreground/55">{k.pieces.join(" · ")}</p>
+              <p className="mt-1 text-sm text-foreground/55">
+                {k.pieces.map((id) => PIECES.find((p) => p.id === id)!.label).join(" · ")}
+              </p>
             </Link>
           </li>
         ))}
       </ul>
 
       <div className="mx-auto max-w-6xl px-5">
+        {/* prices: the same for every kit */}
+        <div className="relative mt-10 rounded-3xl bg-neutral-950 p-6 text-white sm:p-10">
+          <p className="font-salted absolute -top-4 right-5 rotate-3 rounded-full bg-[var(--accent)] px-3 py-1 text-lg text-black sm:right-10">
+            kein witz!
+          </p>
+          <h3 className="text-[clamp(2rem,9vw,3.5rem)] font-black uppercase leading-[0.9] tracking-tighter">
+            Faire Preise.
+            <br />
+            <span className="text-white/45">Für jedes Kit.</span>
+          </h3>
+          <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/15 sm:grid-cols-4">
+            {PIECES.map((p) => (
+              <li key={p.id} className="bg-neutral-950 p-4 sm:p-5">
+                <span className="block text-sm font-bold uppercase tracking-widest text-white/55">{p.label}</span>
+                <span className="mt-1 block text-4xl font-black tracking-tighter sm:text-5xl">
+                  {p.price}
+                  <span className="ml-1 text-base font-bold tracking-normal text-white/55">CHF</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-white/70">
+            Trikot + Bib: <strong className="text-white">CHF {BASE}.–</strong> · Alle vier Teile: <strong className="text-white">CHF {FULL}.–</strong>
+          </p>
+        </div>
+
         <Link
           href="/lookbook"
-          className="mt-4 inline-block rounded-full border-2 border-foreground px-7 py-3 font-bold uppercase tracking-wide transition hover:bg-foreground hover:text-background"
+          className="mt-8 inline-block rounded-full border-2 border-foreground px-7 py-3 font-bold uppercase tracking-wide transition hover:bg-foreground hover:text-background"
         >
           Mehr Kits im Lookbook
         </Link>
@@ -74,33 +104,6 @@ export function LookbookTeaser() {
             </div>
           ))}
         </dl>
-
-        {/* the lookbook cover as the door into the full lookbook */}
-        <Link
-          href="/lookbook"
-          className="group mt-16 grid items-center gap-6 overflow-hidden rounded-3xl bg-neutral-900 p-5 text-white sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:p-8"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP */}
-          <img
-            src="/lookbook-teaser/cover-900.webp"
-            srcSet="/lookbook-teaser/cover-480.webp 480w, /lookbook-teaser/cover-900.webp 900w"
-            sizes="(min-width: 640px) 40vw, 90vw"
-            alt="Cover des NOSO Kit-Katalogs Drop 01: Fahrer im orangen Bib von hinten, Titel Not for sale. For riders."
-            width={900}
-            height={1350}
-            loading="lazy"
-            decoding="async"
-            className="mx-auto w-full max-w-xs -rotate-2 rounded-lg shadow-2xl transition duration-500 group-hover:rotate-0 group-hover:scale-[1.02]"
-          />
-          <div>
-            <p className="font-salted -rotate-2 text-xl text-[var(--accent)]">blätter mal rein</p>
-            <h3 className="mt-2 text-4xl font-black uppercase leading-[0.95] tracking-tighter sm:text-5xl">Kit Katalog · Drop 01</h3>
-            <p className="mt-3 max-w-sm text-white/70">Alle Kits, alle Teile, alle Details. Bestellen kannst du als Member, wenn ein Bestellfenster offen ist.</p>
-            <span className="mt-6 inline-block rounded-full bg-[var(--accent)] px-7 py-3 font-bold uppercase tracking-wide text-black">
-              Zum Lookbook
-            </span>
-          </div>
-        </Link>
       </div>
     </section>
   );

@@ -229,7 +229,7 @@ export function FriendsJoin({ date }: { date: ReactNode }) {
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative h-[480vh] bg-white" aria-label="Wie du ein NOSO Friend wirst">
+    <section id="join" ref={sectionRef} className="relative h-[480vh] bg-white" aria-label="Wie du ein NOSO Friend wirst">
       <div ref={stageRef} className="sticky top-0 h-[100svh] overflow-hidden">
         {/* the cyclist */}
         <div ref={riderRef} className="absolute left-0 top-0 origin-top-left drop-shadow-[0_6px_10px_rgba(0,0,0,0.18)] will-change-transform" aria-hidden>
