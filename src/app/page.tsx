@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { LookbookTeaser } from "@/components/lookbook/LookbookTeaser";
+import { CalendarList } from "@/components/calendar/CalendarList";
 import { HeroStrip } from "@/components/hero/HeroStrip";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import StickerPeel from "@/components/sticker/StickerPeel";
@@ -63,11 +64,8 @@ export default function Home() {
         }
       />
 
-      {/* 5 · Kalender · kommt in einem späteren Schritt (simpel, mit .ics und Abo) */}
-      <section id="kalender" className="mx-auto max-w-3xl px-5 py-20">
-        <h2 className="text-sm font-bold uppercase tracking-widest text-foreground/50">Kalender</h2>
-        <p className="mt-4 text-foreground/60">Kommt bald.</p>
-      </section>
+      {/* 5 · Kalender: nächste Termine, .ics pro Termin, Abo */}
+      <CalendarList />
     </>
   );
 }
