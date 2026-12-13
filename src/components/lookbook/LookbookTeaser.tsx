@@ -50,19 +50,36 @@ export function LookbookTeaser() {
       </ul>
 
       <div className="mx-auto max-w-6xl px-5">
+        <Link
+          href="/lookbook"
+          className="mt-4 inline-block rounded-full border-2 border-foreground px-7 py-3 font-bold uppercase tracking-wide transition hover:bg-foreground hover:text-background"
+        >
+          Mehr Kits im Lookbook
+        </Link>
+
         {/* prices: the same for every kit, a big selling point */}
-        <div className="mt-10 rounded-3xl bg-neutral-950 p-6 text-white sm:p-10">
+        <div className="mt-12 rounded-3xl bg-neutral-950 p-6 text-white sm:p-10">
           <div className="flex items-start justify-between gap-4">
             <h3 className="text-[clamp(2.25rem,11vw,4rem)] font-black uppercase leading-[0.9] tracking-tighter">
               Weniger zahle,
               <br />
-              guet usgeh.
+              besser usgseh.
             </h3>
             <p className="font-salted mt-1 shrink-0 rotate-6 text-xl text-[var(--accent)] sm:text-2xl">kein witz!</p>
           </div>
           <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/15 sm:grid-cols-4">
             {PIECES.map((p) => (
-              <li key={p.id} className="bg-neutral-950 p-4 sm:p-5">
+              <li key={p.id} className="bg-neutral-950 p-3 sm:p-4">
+                {/* eslint-disable-next-line @next/next/no-img-element -- small pre-cropped WebP */}
+                <img
+                  src={p.image}
+                  alt={p.alt}
+                  width={480}
+                  height={480}
+                  loading="lazy"
+                  decoding="async"
+                  className="mb-3 aspect-square w-full rounded-xl bg-neutral-800 object-cover"
+                />
                 <span className="block text-sm font-bold uppercase tracking-widest text-white/55">{p.label}</span>
                 <span className="mt-1 block text-4xl font-black tracking-tighter sm:text-5xl">
                   {p.price}
@@ -72,13 +89,6 @@ export function LookbookTeaser() {
             ))}
           </ul>
         </div>
-
-        <Link
-          href="/lookbook"
-          className="mt-8 inline-block rounded-full border-2 border-foreground px-7 py-3 font-bold uppercase tracking-wide transition hover:bg-foreground hover:text-background"
-        >
-          Mehr Kits im Lookbook
-        </Link>
 
         {/* how it works */}
         <dl className="mt-16 grid gap-8 border-t border-foreground/10 pt-10 sm:grid-cols-3">

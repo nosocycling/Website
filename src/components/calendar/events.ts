@@ -13,7 +13,12 @@ export type CalEvent = {
   place?: string;
   note?: string;
   link?: { href: string; label: string };
+  /** Strava-Link zur Route bzw. zum Club-Event (bei Rides) */
+  strava?: string;
 };
+
+/** PLATZHALTER: echten Strava-Club- oder Routen-Link pro Ride eintragen */
+const STRAVA_PLACEHOLDER = "https://www.strava.com/";
 
 export const KIND_LABEL: Record<EventKind, string> = {
   ride: "Group Ride",
@@ -22,7 +27,7 @@ export const KIND_LABEL: Record<EventKind, string> = {
   delivery: "Lieferung",
 };
 
-const RIDE = { kind: "ride" as const, title: "Sonntags-Ride", time: "07:15", place: "Treff: Brunnen beim Bahnhof" };
+const RIDE = { kind: "ride" as const, title: "Sonntags-Ride", time: "07:15", place: "Treff: Brunnen beim Bahnhof", strava: STRAVA_PLACEHOLDER };
 
 export const EVENTS: CalEvent[] = [
   // December 2026

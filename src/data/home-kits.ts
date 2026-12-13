@@ -5,12 +5,12 @@
 
 export type Piece = "jersey" | "bib" | "gilet" | "jacket";
 
-/** Preise pro Teil in CHF, gelten für alle Kits */
-export const PIECES: { id: Piece; label: string; price: number }[] = [
-  { id: "jersey", label: "Trikot", price: 70 },
-  { id: "bib", label: "Bib", price: 100 },
-  { id: "gilet", label: "Weste", price: 80 },
-  { id: "jacket", label: "Jacke", price: 90 },
+/** Preise pro Teil in CHF, gelten für alle Kits (aufsteigend). Bild: Beispiel-Foto aus public/pieces */
+export const PIECES: { id: Piece; label: string; price: number; image: string; alt: string }[] = [
+  { id: "jersey", label: "Trikot", price: 70, image: "/pieces/jersey.webp", alt: "NOSO Trikot von vorne" },
+  { id: "gilet", label: "Weste", price: 80, image: "/pieces/gilet.webp", alt: "NOSO Weste mit blauem Muster" },
+  { id: "jacket", label: "Jacke", price: 90, image: "/pieces/jacket.webp", alt: "Weisse NOSO Jacke mit Logo" },
+  { id: "bib", label: "Bib", price: 100, image: "/pieces/bib.webp", alt: "Schwarze NOSO Bib mit Sternen am Bein" },
 ];
 
 export type HomeKit = {
@@ -27,19 +27,19 @@ export const HOME_KITS: HomeKit[] = [
     name: "Spring Leaf",
     photo: "spring-leaf",
     alt: "Fahrer im grün-blau gemusterten NOSO Kit Spring Leaf fährt durch eine Kurve",
-    pieces: ["jersey", "bib", "gilet", "jacket"],
+    pieces: ["jersey", "gilet", "jacket", "bib"],
   },
   {
-    name: "Water Spider",
-    photo: "water-spider",
-    alt: "Fahrer im hellblauen NOSO Kit Water Spider fährt schnell am Rennvelo",
-    pieces: ["jersey", "bib", "gilet", "jacket"],
+    name: "Blue White",
+    photo: "blue-white",
+    alt: "Fahrer im weiss-blauen NOSO Kit fährt am Rennvelo, ganzer Körper",
+    pieces: ["jersey", "gilet", "jacket", "bib"],
   },
   {
     name: "Brown",
     photo: "brown",
     alt: "Fahrerin im braunen NOSO Kit steht neben einem Fahrer im hellblauen Kit, beide mit Velo",
-    pieces: ["jersey", "bib", "gilet", "jacket"],
+    pieces: ["jersey", "gilet", "jacket", "bib"],
   },
 ];
 

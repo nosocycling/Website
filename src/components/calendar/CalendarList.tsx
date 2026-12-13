@@ -7,7 +7,7 @@ import { eventId } from "@/lib/ics";
 
 /*
  * Section 5 on the homepage: the next dates as a short list, a bit like Apple Kalender. Tap a date for the
- * details and "Zum Kalender hinzufügen" (.ics); at the bottom the whole calendar to subscribe to.
+ * details, "Zum Kalender hinzufügen" (.ics) and the route on Strava.
  */
 
 const FIRST = 4; // dates shown before "Alle Termine"
@@ -70,6 +70,16 @@ function Row({ e }: { e: CalEvent }) {
           >
             + Zum Kalender
           </a>
+          {e.strava && (
+            <a
+              href={e.strava}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-[#fc4c02] px-4 py-2 text-sm font-bold uppercase tracking-wide text-white"
+            >
+              Route auf Strava ↗
+            </a>
+          )}
           {e.link && (
             <Link href={e.link.href} className="rounded-full border-2 border-black px-4 py-1.5 text-sm font-bold uppercase tracking-wide">
               {e.link.label}
@@ -84,14 +94,11 @@ function Row({ e }: { e: CalEvent }) {
 export function CalendarList() {
   // today only on the client: the server shows the list from its first date, the browser hides what is over
   const today = useSyncExternalStore(noop, todayISO, () => null);
-  const host = useSyncExternalStore(noop, () => window.location.host, () => null);
   const [all, setAll] = useState(false);
 
   const upcoming = EVENTS.filter((e) => !today || e.date >= today).sort((a, b) => (a.date + (a.time ?? "")).localeCompare(b.date + (b.time ?? "")));
   const shown = all ? upcoming : upcoming.slice(0, FIRST);
 
-  const webcal = host ? `webcal://${host}/kalender.ics` : "/kalender.ics";
-  const google = host ? `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(`webcal://${host}/kalender.ics`)}` : undefined;
 
   return (
     <section id="kalender" aria-labelledby="kalender-title" className="mx-auto max-w-3xl px-5 py-20">
@@ -116,24 +123,6 @@ export function CalendarList() {
           {all ? "Weniger anzeigen" : `Alle ${upcoming.length} Termine anzeigen`}
         </button>
       )}
-
-      {/* subscribe: new dates show up in your own calendar by themselves */}
-      <div className="mt-10 flex flex-col gap-4 rounded-3xl bg-neutral-950 p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        <div>
-          <p className="text-xl font-black uppercase leading-tight tracking-tight">Nie mehr einen Ride verpassen</p>
-          <p className="mt-1 text-sm text-white/60">Abonniere den Kalender, neue Termine erscheinen automatisch bei dir.</p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <a href={webcal} className="rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-black">
-            Abonnieren
-          </a>
-          {google && (
-            <a href={google} target="_blank" rel="noopener noreferrer" className="rounded-full border-2 border-white/40 px-5 py-2 text-sm font-bold uppercase tracking-wide">
-              Google Kalender
-            </a>
-          )}
-        </div>
-      </div>
     </section>
   );
 }

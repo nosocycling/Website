@@ -90,9 +90,12 @@ function vevent(e: CalEvent, origin: string, stamp: string) {
   }
   lines.push(`SUMMARY:${escape(`NOSO · ${e.title}`)}`);
   if (e.place) lines.push(`LOCATION:${escape(e.place.replace(/^Treff:\s*/, ""))}`);
-  const desc = [e.note, e.link ? `${e.link.label}: ${origin}${e.link.href}` : ""].filter(Boolean).join("\n\n");
+  const desc = [e.note, e.strava ? `Route auf Strava: ${e.strava}` : "", e.link ? `${e.link.label}: ${origin}${e.link.href}` : ""]
+    .filter(Boolean)
+    .join("\n\n");
   if (desc) lines.push(`DESCRIPTION:${escape(desc)}`);
-  if (e.link) lines.push(`URL:${origin}${e.link.href}`);
+  const url = e.strava ?? (e.link ? `${origin}${e.link.href}` : null);
+  if (url) lines.push(`URL:${url}`);
   lines.push("END:VEVENT");
   return lines;
 }

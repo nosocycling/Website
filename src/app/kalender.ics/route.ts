@@ -3,7 +3,7 @@ import { EVENTS } from "@/components/calendar/events";
 import { buildIcs, eventId } from "@/lib/ics";
 
 /*
- * /kalender.ics            → all events, for subscribing (webcal://…/kalender.ics)
+ * /kalender.ics            → all events in one file
  * /kalender.ics?e=<id>     → one event, for "Zum Kalender hinzufügen"
  * Dates still come from the dummy list (components/calendar/events.ts).
  */
