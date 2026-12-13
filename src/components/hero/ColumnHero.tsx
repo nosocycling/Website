@@ -1,12 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { Gochi_Hand, Modak } from "next/font/google";
+import { Gochi_Hand } from "next/font/google";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createColumnScene, type ColumnView } from "./column-scene";
 
 const gochi = Gochi_Hand({ weight: "400", subsets: ["latin"], display: "swap" });
-const modak = Modak({ weight: "400", subsets: ["latin"], display: "swap" });
 
 // Angle chosen in the column studio (public/studio/index.html → "Winkel kopieren").
 // The background photo was generated from the same angle, so both layers line up.
@@ -79,7 +78,7 @@ export function ColumnHero() {
 
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-start px-6 pt-[7svh] sm:justify-center sm:px-12 sm:pt-0 lg:px-20">
         <h1
-          className={`${modak.className} text-[clamp(3.2rem,8.5vw,8.25rem)] leading-[0.8] text-white`}
+          className={`font-salted text-[clamp(3.2rem,8.5vw,8.25rem)] leading-[0.8] text-white`}
           style={{ WebkitTextStroke: "0.04em #111", paintOrder: "stroke fill", textShadow: "0.02em 0.05em 0.08em rgba(0,0,0,.45)" }}
         >
           Not for sale,

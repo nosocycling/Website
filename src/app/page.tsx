@@ -1,34 +1,30 @@
 import Link from "next/link";
-import { collections } from "@/data/collections";
-import { ImagePlaceholder, PlaceholderBadge } from "@/components/Placeholder";
-import { ColumnHero } from "@/components/hero/ColumnHero";
-import { BrochureTable } from "@/components/brochure/BrochureTable";
-import StickerPeel from "@/components/sticker/StickerPeel";
 import { Suspense } from "react";
+import { collections } from "@/data/collections";
+import { ImagePlaceholder } from "@/components/Placeholder";
+import { HeroStrip } from "@/components/hero/HeroStrip";
+import { LoadingScreen } from "@/components/LoadingScreen";
+import StickerPeel from "@/components/sticker/StickerPeel";
 import { FriendsJoin } from "@/components/friends/FriendsJoin";
 import { NextRideDate, NEXT_RIDE_FALLBACK } from "@/components/friends/NextRideDate";
-import { ChalkCalendar } from "@/components/calendar/ChalkCalendar";
-
-const steps = [
-  { n: "01", title: "Mitfahren", text: "Komm an einen NOSO Group Ride. Danach bekommst du einen Zugangscode." },
-  { n: "02", title: "Oder eingeladen werden", text: "Jemand aus der Community lädt dich mit deiner E-Mail-Adresse ein." },
-  { n: "03", title: "Bestellen", text: "Wenn ein Bestellfenster offen ist, stellst du dein Kit zusammen und bestellst." },
-];
 
 export default function Home() {
   return (
     <>
-      <ColumnHero />
+      <LoadingScreen />
 
-      {/* a peelable street sticker stuck across the seam between the hero and the catalogue */}
+      {/* 1 · Fotoband */}
+      <HeroStrip />
+
+      {/* a peelable street sticker stuck across the seam between the hero and the next section */}
       <div className="relative z-30 h-0">
-        <div className="pointer-events-none absolute inset-x-0 top-[-200px] h-[400px]">
+        <div className="pointer-events-none absolute inset-x-0 top-[-160px] h-[320px]">
           <StickerPeel
-            imageSrc="/stickers/star-sticker.png"
+            imageSrc="/stickers/star-sticker.webp"
             alt="NOSO Stern-Sticker"
             className="pointer-events-auto"
-            initialPosition={{ x: "max(110px, 26%)", y: "50%" }}
-            width={180}
+            initialPosition={{ x: "max(90px, 22%)", y: "50%" }}
+            width={150}
             finish="holo"
             peelBackHoverPct={8}
             peelBackActivePct={30}
@@ -39,33 +35,25 @@ export default function Home() {
         </div>
       </div>
 
-      <BrochureTable />
-
-      <FriendsJoin
-        date={
-          <Suspense fallback={NEXT_RIDE_FALLBACK}>
-            <NextRideDate />
-          </Suspense>
-        }
-      />
-
-      <ChalkCalendar />
-
-      <section className="mx-auto max-w-6xl px-5 pb-20 pt-28 sm:pt-36">
-        <PlaceholderBadge label="Platzhalter-Text" />
-        <p className="mt-6 max-w-xl text-lg text-foreground/70">
-          NOSO ist eine Community-Brand. Unser Kit kannst du nur bestellen, wenn du Teil der Community bist.
+      {/* 2 · Wieso? (Vision, Elevator Pitch) · PROVISORISCHER TEXT, wird noch überarbeitet */}
+      <section id="vision" className="mx-auto max-w-3xl px-5 pb-20 pt-28 sm:pt-36">
+        <p className="font-salted -rotate-3 text-xl text-[var(--accent)]">wieso NOSO?</p>
+        <h2 className="mt-3 text-[clamp(2rem,8.5vw,3.75rem)] font-black uppercase leading-[0.95] tracking-tighter">
+          Uns nervt, dass Velokleider so teuer sind und sich auf dem Velo niemand kennt.
+        </h2>
+        <p className="mt-6 text-lg text-foreground/70 sm:text-xl">
+          Das wollen wir ändern. Fair bepreiste Kits, nur auf Bestellung gemacht, und eine Community, mit der du
+          jeden Sonntag fährst.
         </p>
-        <div className="mt-8 flex flex-wrap gap-4">
-          <Link href="/lookbook" className="rounded-full bg-[var(--accent)] px-7 py-3 font-bold uppercase tracking-wide text-black hover:opacity-80">
-            Lookbook ansehen
-          </Link>
-          <Link href="/rides" className="rounded-full border border-foreground/30 px-7 py-3 font-bold uppercase tracking-wide hover:border-foreground">
-            Wie komme ich rein?
-          </Link>
-        </div>
+        <Link
+          href="/join"
+          className="mt-8 inline-block rounded-full bg-[var(--accent)] px-7 py-3 font-bold uppercase tracking-wide text-black hover:opacity-80"
+        >
+          Werde Teil der Community
+        </Link>
       </section>
 
+      {/* 3 · Lookbook · ALTER PLATZHALTER, wird als nächste Section neu gebaut */}
       <section className="mx-auto max-w-6xl px-5 py-20">
         <h2 className="text-sm font-bold uppercase tracking-widest text-foreground/50">Kollektionen</h2>
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
@@ -81,16 +69,19 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-y border-foreground/10 bg-foreground/[0.03]">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:grid-cols-3">
-          {steps.map((s) => (
-            <div key={s.n}>
-              <span className="font-mono text-[var(--accent)]">{s.n}</span>
-              <h3 className="mt-2 text-2xl font-black uppercase tracking-tighter">{s.title}</h3>
-              <p className="mt-2 text-foreground/60">{s.text}</p>
-            </div>
-          ))}
-        </div>
+      {/* 4 · NOSO joinen */}
+      <FriendsJoin
+        date={
+          <Suspense fallback={NEXT_RIDE_FALLBACK}>
+            <NextRideDate />
+          </Suspense>
+        }
+      />
+
+      {/* 5 · Kalender · kommt in einem späteren Schritt (simpel, mit .ics und Abo) */}
+      <section id="kalender" className="mx-auto max-w-3xl px-5 py-20">
+        <h2 className="text-sm font-bold uppercase tracking-widest text-foreground/50">Kalender</h2>
+        <p className="mt-4 text-foreground/60">Kommt bald.</p>
       </section>
     </>
   );

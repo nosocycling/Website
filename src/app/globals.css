@@ -5,6 +5,16 @@
   --background: #ffffff;
   --foreground: #111111;
   --accent: #f15374;
+  --header-h: 3.75rem; /* height of the fixed header (without the notch) */
+}
+
+/* anchors (#vision, #kalender …) land below the fixed header */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top));
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 @theme inline {
@@ -26,3 +36,74 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+
+/* ---------- Header: faint rainbow colours drifting through the frosted glass ---------- */
+.header-shimmer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.38;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    #ff9ad5 12%,
+    #ffd36e 24%,
+    #8ff0c4 36%,
+    #8cc8ff 48%,
+    #c9a2ff 60%,
+    transparent 72%,
+    #ff9ad5 84%,
+    transparent 100%
+  );
+  background-size: 300% 100%;
+  mix-blend-mode: soft-light;
+  animation: header-shimmer 14s linear infinite;
+}
+@keyframes header-shimmer {
+  from { background-position: 0% 0; }
+  to { background-position: 300% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-shimmer::before { animation: none; }
+}
+
+/* ---------- Loading screen (homepage): only appears if loading takes longer than ~0.35 s ---------- */
+/* outer: fades out when done (JS); inner: fades in after a delay (CSS only) */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+  animation: loading-out 0.4s ease-in 8s forwards; /* safety net if JS never runs */
+}
+.loading-screen.is-done {
+  opacity: 0;
+  visibility: hidden;
+}
+.loading-inner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+  background: #fff;
+  opacity: 0;
+  animation: loading-in 0.25s ease-out 0.35s forwards;
+}
+.loading-logo { animation: loading-bob 1.1s ease-in-out infinite; }
+.loading-bar {
+  display: block;
+  width: 7rem;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ff9ad5, #ffd36e, #8ff0c4, #8cc8ff, #c9a2ff, #ff9ad5);
+  background-size: 200% 100%;
+  animation: loading-slide 1.2s linear infinite;
+}
+@keyframes loading-in { to { opacity: 1; } }
+@keyframes loading-out { to { opacity: 0; visibility: hidden; } }
+@keyframes loading-bob { 50% { transform: translateY(-4px) rotate(-2deg); } }
+@keyframes loading-slide { to { background-position: 200% 0; } }

@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
-import { OrderWindowBanner } from "@/components/OrderWindowBanner";
 import { HideOnHome } from "@/components/HideOnHome";
+import { AdobeFonts } from "@/components/AdobeFonts";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -21,18 +21,25 @@ export const metadata: Metadata = {
   description: "NOSO Cycling: Community-Brand. Kit nur für Leute, die mitfahren.",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover", // lets the fixed header run under the notch (safe-area padding in SiteHeader)
+  themeColor: "#ffffff",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="de" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <head>
-        {/* Adobe Fonts (Typekit): Schrift "Salted" für Logo-Schriftzug und Hero-Titel */}
         <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
-        <link rel="stylesheet" href="https://use.typekit.net/spe5rxg.css" />
       </head>
       <body className="flex min-h-full flex-col">
+        <AdobeFonts />
+        <SiteHeader />
+        {/* the header is fixed: every page but the homepage (whose hero runs under it) starts below it */}
         <HideOnHome>
-          <OrderWindowBanner />
-          <SiteHeader />
+          <div aria-hidden className="h-[calc(var(--header-h)+env(safe-area-inset-top))] shrink-0" />
         </HideOnHome>
         <main className="flex-1">{children}</main>
         <SiteFooter />
