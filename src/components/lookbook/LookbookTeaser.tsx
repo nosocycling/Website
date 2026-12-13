@@ -1,14 +1,11 @@
 import Link from "next/link";
-import { HOME_KITS, PIECES, PRODUCTION_FACTS, priceOf } from "@/data/home-kits";
+import { HOME_KITS, PIECES, PRODUCTION_FACTS } from "@/data/home-kits";
 
 /*
  * Section 3 on the homepage: three kits, the prices (a big selling point, so loud and clear) and how
  * production works. No JavaScript: on phones the kits are a row you swipe through (scroll snap),
  * on wide screens three columns.
  */
-
-const BASE = priceOf("jersey") + priceOf("bib"); // jersey + bib, the kit most people start with
-const FULL = PIECES.reduce((sum, p) => sum + p.price, 0);
 
 export function LookbookTeaser() {
   return (
@@ -27,10 +24,10 @@ export function LookbookTeaser() {
           <li key={k.name} className="w-[78%] shrink-0 snap-center sm:w-[46%] md:w-auto">
             <Link href="/lookbook" className="group block">
               <div className="relative overflow-hidden rounded-2xl bg-neutral-200">
-                {/* eslint-disable-next-line @next/next/no-img-element -- same pre-sized files as the hero strip (already cached) */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP */}
                 <img
-                  src={`/hero-strip/${k.photo}-840.webp`}
-                  srcSet={`/hero-strip/${k.photo}-480.webp 480w, /hero-strip/${k.photo}-840.webp 840w`}
+                  src={`/kits-teaser/${k.photo}-840.webp`}
+                  srcSet={`/kits-teaser/${k.photo}-480.webp 480w, /kits-teaser/${k.photo}-840.webp 840w`}
                   sizes="(min-width: 768px) 33vw, 78vw"
                   alt={k.alt}
                   width={840}
@@ -39,12 +36,6 @@ export function LookbookTeaser() {
                   decoding="async"
                   className="aspect-[3/4] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                 />
-                <span
-                  className="absolute left-3 top-3 rounded-full px-3 py-1.5 text-sm font-black uppercase tracking-tight text-black shadow-sm"
-                  style={{ background: k.tint }}
-                >
-                  ab CHF {BASE}.–
-                </span>
               </div>
               <div className="mt-3 flex items-baseline justify-between gap-3">
                 <h3 className="text-2xl font-black uppercase tracking-tighter">{k.name}</h3>
@@ -59,16 +50,16 @@ export function LookbookTeaser() {
       </ul>
 
       <div className="mx-auto max-w-6xl px-5">
-        {/* prices: the same for every kit */}
-        <div className="relative mt-10 rounded-3xl bg-neutral-950 p-6 text-white sm:p-10">
-          <p className="font-salted absolute -top-4 right-5 rotate-3 rounded-full bg-[var(--accent)] px-3 py-1 text-lg text-black sm:right-10">
-            kein witz!
-          </p>
-          <h3 className="text-[clamp(2rem,9vw,3.5rem)] font-black uppercase leading-[0.9] tracking-tighter">
-            Faire Preise.
-            <br />
-            <span className="text-white/45">Für jedes Kit.</span>
-          </h3>
+        {/* prices: the same for every kit, a big selling point */}
+        <div className="mt-10 rounded-3xl bg-neutral-950 p-6 text-white sm:p-10">
+          <div className="flex items-start justify-between gap-4">
+            <h3 className="text-[clamp(2.25rem,11vw,4rem)] font-black uppercase leading-[0.9] tracking-tighter">
+              Weniger zahle,
+              <br />
+              guet usgeh.
+            </h3>
+            <p className="font-salted mt-1 shrink-0 rotate-6 text-xl text-[var(--accent)] sm:text-2xl">kein witz!</p>
+          </div>
           <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/15 sm:grid-cols-4">
             {PIECES.map((p) => (
               <li key={p.id} className="bg-neutral-950 p-4 sm:p-5">
@@ -80,9 +71,6 @@ export function LookbookTeaser() {
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-white/70">
-            Trikot + Bib: <strong className="text-white">CHF {BASE}.–</strong> · Alle vier Teile: <strong className="text-white">CHF {FULL}.–</strong>
-          </p>
         </div>
 
         <Link
