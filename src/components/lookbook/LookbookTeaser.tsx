@@ -67,7 +67,7 @@ export function LookbookTeaser() {
       <div className="mx-auto max-w-6xl px-5">
         <Link
           href="/lookbook"
-          className="cta-glow mt-6 flex w-full items-center justify-between gap-4 rounded-full bg-[var(--accent)] py-4 pl-7 pr-4 text-black transition active:scale-[0.98] md:mx-auto md:w-auto md:max-w-md"
+          className="cta-glow mt-8 flex w-full items-center justify-between gap-4 rounded-full bg-[var(--accent)] py-4 pl-7 pr-4 text-black md:mx-auto md:w-auto md:max-w-md"
         >
           <span>
             <span className="block text-2xl font-black uppercase leading-none tracking-tighter sm:text-3xl">Alli Kits</span>

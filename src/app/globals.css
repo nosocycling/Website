@@ -108,32 +108,70 @@ body {
 @keyframes loading-bob { 50% { transform: translateY(-4px) rotate(-2deg); } }
 @keyframes loading-slide { to { background-position: 200% 0; } }
 
-/* ---------- "Alli Kits" button: pink glow that pulses, a light streak, a nudging arrow ---------- */
+/* ---------- "Alli Kits" button: glossy, breathes in size, a light runs around its edge ---------- */
+@property --cta-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
 .cta-glow {
   position: relative;
-  overflow: hidden;
   isolation: isolate;
-  animation: cta-pulse 2.2s ease-in-out infinite;
+  /* gloss: bright top, slightly darker bottom, inner highlight */
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.12) 100%);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.7),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.15),
+    0 10px 30px -6px color-mix(in srgb, var(--accent) 80%, transparent);
+  animation: cta-breathe 1.8s ease-in-out infinite;
 }
+/* the light running around the edge: a rotating conic gradient, masked to a thin ring */
+.cta-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 3.5px;
+  background: conic-gradient(
+    from var(--cta-angle),
+    transparent 0deg 200deg,
+    rgba(255, 255, 255, 0.35) 260deg,
+    #fff 310deg,
+    #fff 335deg,
+    color-mix(in srgb, var(--accent) 40%, white) 350deg,
+    transparent 360deg
+  );
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: cta-spin 2.6s linear infinite;
+}
+/* soft halo that swells with the button */
 .cta-glow::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
-  background-size: 250% 100%;
-  animation: cta-streak 3.2s ease-in-out infinite;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--accent);
+  filter: blur(18px);
+  opacity: 0.55;
+  animation: cta-halo 1.8s ease-in-out infinite;
 }
 .cta-glow .cta-arrow { display: inline-block; animation: cta-nudge 1.1s ease-in-out infinite; }
-@keyframes cta-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent), 0 8px 24px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
-  50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent), 0 10px 40px -4px color-mix(in srgb, var(--accent) 90%, transparent); }
+@keyframes cta-breathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.045; }
 }
-@keyframes cta-streak {
-  0% { background-position: 120% 0; }
-  60%, 100% { background-position: -120% 0; }
+@keyframes cta-halo {
+  0%, 100% { opacity: 0.35; transform: scale(0.96); }
+  50% { opacity: 0.8; transform: scale(1.08); }
 }
+@keyframes cta-spin { to { --cta-angle: 360deg; } }
 @keyframes cta-nudge { 50% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) {
-  .cta-glow, .cta-glow::after, .cta-glow .cta-arrow { animation: none; }
+  .cta-glow, .cta-glow::before, .cta-glow::after, .cta-glow .cta-arrow { animation: none; }
 }
