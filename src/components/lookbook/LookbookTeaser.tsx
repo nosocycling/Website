@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HOME_KITS, PIECES, PRODUCTION_FACTS } from "@/data/home-kits";
+import { LOOKBOOK } from "@/data/lookbook";
 
 /*
  * Section 3 on the homepage: three kits, the prices (a big selling point, so loud and clear) and how
@@ -47,14 +48,34 @@ export function LookbookTeaser() {
             </Link>
           </li>
         ))}
+
+        {/* phones: the end of the swipe row leads to all kits */}
+        <li className="w-[78%] shrink-0 snap-center sm:w-[46%] md:hidden">
+          <Link
+            href="/lookbook"
+            className="flex aspect-[3/4] flex-col justify-between rounded-2xl bg-[var(--accent)] p-5 text-black"
+          >
+            <span className="font-salted -rotate-3 text-2xl">no meh?</span>
+            <span>
+              <span className="block text-6xl font-black leading-none tracking-tighter">+{LOOKBOOK.length - HOME_KITS.length}</span>
+              <span className="mt-2 block text-2xl font-black uppercase leading-none tracking-tighter">Alli Kits →</span>
+            </span>
+          </Link>
+        </li>
       </ul>
 
       <div className="mx-auto max-w-6xl px-5">
         <Link
           href="/lookbook"
-          className="mt-4 inline-block rounded-full border-2 border-foreground px-7 py-3 font-bold uppercase tracking-wide transition hover:bg-foreground hover:text-background"
+          className="cta-glow mt-6 flex w-full items-center justify-between gap-4 rounded-full bg-[var(--accent)] py-4 pl-7 pr-4 text-black transition active:scale-[0.98] md:mx-auto md:w-auto md:max-w-md"
         >
-          Mehr Kits im Lookbook
+          <span>
+            <span className="block text-2xl font-black uppercase leading-none tracking-tighter sm:text-3xl">Alli Kits</span>
+            <span className="mt-1 block text-xs font-bold uppercase tracking-widest text-black/60">{LOOKBOOK.length} Designs im Lookbook</span>
+          </span>
+          <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-black text-2xl text-white">
+            <span className="cta-arrow">→</span>
+          </span>
         </Link>
 
         {/* prices: the same for every kit, a big selling point */}
