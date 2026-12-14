@@ -67,15 +67,9 @@ export function LookbookTeaser() {
       <div className="mx-auto max-w-6xl px-5">
         <Link
           href="/lookbook"
-          className="cta-glow mt-8 flex w-full items-center justify-between gap-4 rounded-full bg-[var(--accent)] py-4 pl-7 pr-4 text-black md:mx-auto md:w-auto md:max-w-md"
+          className="cta-glow mt-8 flex w-full items-center justify-center rounded-full bg-[var(--accent)] px-8 py-5 text-black md:mx-auto md:w-fit md:min-w-[26rem]"
         >
-          <span>
-            <span className="block text-2xl font-black uppercase leading-none tracking-tighter sm:text-3xl">Alli Kits</span>
-            <span className="mt-1 block text-xs font-bold uppercase tracking-widest text-black/60">{LOOKBOOK.length} Designs im Lookbook</span>
-          </span>
-          <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-black text-2xl text-white">
-            <span className="cta-arrow">→</span>
-          </span>
+          <span className="text-4xl font-black uppercase leading-none tracking-tighter sm:text-5xl">Alli Kits</span>
         </Link>
 
         {/* prices: the same for every kit, a big selling point */}

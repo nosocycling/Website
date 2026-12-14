@@ -161,7 +161,6 @@ body {
   opacity: 0.55;
   animation: cta-halo 1.8s ease-in-out infinite;
 }
-.cta-glow .cta-arrow { display: inline-block; animation: cta-nudge 1.1s ease-in-out infinite; }
 @keyframes cta-breathe {
   0%, 100% { scale: 1; }
   50% { scale: 1.045; }
@@ -171,7 +170,6 @@ body {
   50% { opacity: 0.8; transform: scale(1.08); }
 }
 @keyframes cta-spin { to { --cta-angle: 360deg; } }
-@keyframes cta-nudge { 50% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) {
-  .cta-glow, .cta-glow::before, .cta-glow::after, .cta-glow .cta-arrow { animation: none; }
+  .cta-glow, .cta-glow::before, .cta-glow::after { animation: none; }
 }
