@@ -48,7 +48,17 @@ export default function LookbookPage() {
   return (
     <div className="pb-10">
       {/* intro */}
-      <section className="mx-auto max-w-5xl px-5 pt-10 sm:pt-16">
+      <section className="mx-auto max-w-5xl px-5 pt-4 sm:pt-8">
+        <Link
+          href="/"
+          className="-ml-2 inline-flex items-center gap-1.5 rounded-full px-2 py-2 text-sm font-semibold uppercase tracking-wide text-foreground/70 hover:text-foreground"
+        >
+          <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19 12H5M11 18l-6-6 6-6" />
+          </svg>
+          Zrugg
+        </Link>
+        <div className="mt-4 sm:mt-6" />
         <p className="font-salted -rotate-2 text-xl text-[var(--accent)]">alli kits</p>
         <h1 className="mt-1 text-[clamp(3rem,15vw,7rem)] font-black uppercase leading-[0.85] tracking-tighter">Lookbook</h1>
         <p className="mt-4 max-w-md text-lg text-foreground/70">
