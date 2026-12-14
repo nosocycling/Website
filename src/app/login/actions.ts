@@ -79,6 +79,34 @@ export async function joinWithAccessCode(_: AuthState, form: FormData): Promise<
   return { step: "code", email, next: "/members" };
 }
 
+/**
+ * Step 1 for friends of a member: they opened the member's personal invite link (/join?von=<id>).
+ * Uses one of the member's invites; the member gets a point once the friend logs in.
+ */
+export async function joinWithInvite(_: AuthState, form: FormData): Promise<AuthState> {
+  if (!isSupabaseConfigured()) return { step: "email", error: NOT_CONFIGURED };
+  const email = normalizeEmail(form.get("email"));
+  const inviter = String(form.get("von") ?? "");
+  if (!email) return { step: "email", error: "Bitte gib eine gültige E-Mail ein." };
+  if (!/^[0-9a-f-]{36}$/i.test(inviter)) return { step: "email", email, error: "Dieser Einladungslink ist ungültig." };
+
+  const admin = createAdminClient();
+  const { data: existing } = await admin.from("members").select("id").eq("email", email).maybeSingle();
+
+  if (!existing) {
+    const { data: host } = await admin.from("members").select("id").eq("id", inviter).maybeSingle();
+    if (!host) return { step: "email", email, error: "Dieser Einladungslink ist ungültig." };
+    const { data: allowed } = await admin.rpc("use_invite", { p_member: host.id });
+    if (!allowed) return { step: "email", email, error: "Dieser Link ist aufgebraucht. Frag nach einem neuen." };
+    const { error } = await admin.from("members").insert({ email, joined_via: "invite", invited_by: host.id });
+    if (error) return { step: "email", email, error: "Das hat nicht geklappt. Bitte versuch es nochmals." };
+  }
+
+  const error = await sendCode(email);
+  if (error) return { step: "email", email, error: "Code konnte nicht gesendet werden. Versuch es in einer Minute nochmals." };
+  return { step: "code", email, next: "/members" };
+}
+
 /** Step 2: the 6-digit code from the email logs the member in. */
 export async function verifyLoginCode(_: AuthState, form: FormData): Promise<AuthState> {
   const email = normalizeEmail(form.get("email"));

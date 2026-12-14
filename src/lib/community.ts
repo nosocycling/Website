@@ -137,3 +137,20 @@ export function formatDateTime(iso: string) {
     timeZone: "Europe/Zurich",
   }).format(new Date(iso));
 }
+
+/**
+ * How urgent the open order window is, by the time left until it closes:
+ * more than 2 weeks green, 1–2 weeks yellow, under 1 week orange, under 2 days red.
+ */
+export function windowUrgency(closesAt: string, now = Date.now()) {
+  const days = (Date.parse(closesAt) - now) / 86_400_000;
+  if (days < 2) return { tone: "red", days } as const;
+  if (days < 7) return { tone: "orange", days } as const;
+  if (days < 14) return { tone: "yellow", days } as const;
+  return { tone: "green", days } as const;
+}
+
+/** The request time, for server pages that already read the session (and so render per request). */
+export function requestTime() {
+  return Date.now();
+}

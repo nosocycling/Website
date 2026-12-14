@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import {
   joinWithAccessCode,
+  joinWithInvite,
   requestLoginCode,
   verifyLoginCode,
   type AuthState,
@@ -32,6 +33,25 @@ export function JoinForm() {
   return (
     <form action={action} className="flex flex-col gap-5">
       <Field label="Zugangscode vom Group Ride" name="code" autoComplete="off" placeholder="NOSO-RIDE-01" required className="uppercase tracking-widest" />
+      <Field label="E-Mail" name="email" type="email" autoComplete="email" defaultValue={state.email} required />
+      <ErrorText>{state.error}</ErrorText>
+      <Button pending={pending}>Beitreten</Button>
+      <p className="text-sm opacity-60">
+        Schon Mitglied? <Link href="/login" className="underline">Einloggen</Link>
+      </p>
+    </form>
+  );
+}
+
+export function InviteJoinForm({ von, host }: { von: string; host: string }) {
+  const [state, action, pending] = useActionState(joinWithInvite, { step: "email" });
+  if (state.step === "code") return <CodeForm state={state} />;
+  return (
+    <form action={action} className="flex flex-col gap-5">
+      <p>
+        <strong>{host}</strong> hat dich eingeladen. Gib deine E-Mail ein, dann bist du dabei.
+      </p>
+      <input type="hidden" name="von" value={von} />
       <Field label="E-Mail" name="email" type="email" autoComplete="email" defaultValue={state.email} required />
       <ErrorText>{state.error}</ErrorText>
       <Button pending={pending}>Beitreten</Button>
