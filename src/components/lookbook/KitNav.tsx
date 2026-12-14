@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 /*
@@ -60,8 +61,16 @@ export function KitNav({ kits }: { kits: Kit[] }) {
     >
       <ul
         ref={listRef}
-        className="relative mx-auto flex max-w-5xl gap-2 overflow-x-auto px-5 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative mx-auto flex max-w-5xl items-center gap-2 overflow-x-auto py-2.5 pl-0 pr-5 md:pl-36 xl:pl-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
+        {/* phone: back arrow as the first item of the row, so it stays reachable without taking space */}
+        <li className="sticky left-0 z-10 shrink-0 bg-white py-0.5 pl-3 pr-1.5 shadow-[10px_0_10px_-6px_white] md:hidden">
+          <Link href="/" aria-label="Zrugg zur Startseite" className="grid h-8 w-8 place-items-center rounded-full border border-foreground/15 bg-white">
+            <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 12H5M11 18l-6-6 6-6" />
+            </svg>
+          </Link>
+        </li>
         {kits.map((k) => {
           const on = k.slug === active;
           return (
