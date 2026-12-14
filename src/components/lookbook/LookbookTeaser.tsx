@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HOME_KITS, PIECES, PRODUCTION_FACTS } from "@/data/home-kits";
+import { HOME_KITS, PIECES } from "@/data/home-kits";
 import { LOOKBOOK } from "@/data/lookbook";
 
 /*
@@ -105,18 +105,6 @@ export function LookbookTeaser() {
           </ul>
         </div>
 
-        {/* how it works */}
-        <dl className="mt-16 grid gap-8 border-t border-foreground/10 pt-10 sm:grid-cols-3">
-          {PRODUCTION_FACTS.map((f) => (
-            <div key={f.label}>
-              <dt className="flex items-baseline gap-2">
-                <span className="text-5xl font-black tracking-tighter">{f.big}</span>
-                <span className="text-sm font-bold uppercase tracking-widest text-foreground/50">{f.label}</span>
-              </dt>
-              <dd className="mt-2 text-foreground/70">{f.text}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );

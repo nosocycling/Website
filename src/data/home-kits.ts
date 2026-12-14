@@ -42,10 +42,3 @@ export const HOME_KITS: HomeKit[] = [
     pieces: ["jersey", "gilet", "jacket", "bib"],
   },
 ];
-
-/** Fakten zur Produktion, unter den Kits */
-export const PRODUCTION_FACTS = [
-  { big: "0", label: "Überproduktion", text: "Wir produzieren nur, was bestellt wurde. Kein Lager, kein Ausverkauf." },
-  { big: "3×", label: "pro Saison", text: "Drei Bestellfenster pro Saison. Dazwischen wird genäht." },
-  { big: "~3", label: "Wochen", text: "Nach dem Schluss eines Bestellfensters ist dein Kit in rund drei Wochen bei dir." },
-];
