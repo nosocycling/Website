@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LOOKBOOK, type LookbookKit } from "@/data/lookbook";
 import { PIECES } from "@/data/home-kits";
+import { KitNav } from "@/components/lookbook/KitNav";
 
 export const metadata: Metadata = {
   title: "Lookbook",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 /*
  * The lookbook: every kit on one page, built for phones. A sticky row of kit names to jump around,
- * per kit a swipeable row of photos and the overview of all pieces. No JavaScript needed.
+ * per kit a swipeable row of photos and the overview of all pieces. Only the kit row uses JavaScript.
  */
 
 const label = (id: string) => PIECES.find((p) => p.id === id)!;
@@ -70,20 +71,7 @@ export default function LookbookPage() {
       </section>
 
       {/* jump to a kit */}
-      <nav
-        aria-label="Kits"
-        className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top))] z-40 mt-8 border-y border-foreground/10 bg-white/85 backdrop-blur-xl"
-      >
-        <ul className="mx-auto flex max-w-5xl gap-2 overflow-x-auto px-5 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {LOOKBOOK.map((k) => (
-            <li key={k.slug} className="shrink-0">
-              <a href={`#${k.slug}`} className="block rounded-full border border-foreground/15 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide hover:border-foreground">
-                {k.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <KitNav kits={LOOKBOOK.map(({ slug, name }) => ({ slug, name }))} />
 
       {/* the kits */}
       <div className="mx-auto max-w-5xl">
