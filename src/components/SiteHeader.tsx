@@ -24,6 +24,15 @@ export const navLinks = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // on the home page, "/#section" links scroll there every time (also when that hash is already in the address)
+  const toSection = (href: string) => (e: React.MouseEvent) => {
+    if (pathname !== "/" || !href.startsWith("/#")) return;
+    const el = document.getElementById(href.slice(2));
+    if (!el) return;
+    e.preventDefault();
+    history.replaceState(null, "", href);
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   // close the menu when the page changes (adjusted during render, no effect needed), and with Escape
   const [menuPath, setMenuPath] = useState(pathname);
@@ -54,17 +63,17 @@ export function SiteHeader() {
           {/* desktop */}
           <nav aria-label="Hauptnavigation" className="hidden items-center gap-6 text-sm font-semibold uppercase tracking-wide md:flex">
             {navLinks.map((l) => (
-              <Link key={l.href} href={l.href} className="text-black/75 transition hover:text-black">
+              <Link key={l.href} href={l.href} onClick={toSection(l.href)} className="text-black/75 transition hover:text-black">
                 {l.label}
               </Link>
             ))}
             <Link href="/login" className="text-black/75 transition hover:text-black">Login</Link>
-            <Link href="/join" className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-black transition hover:opacity-80">Join</Link>
+            <Link href="/#join" onClick={toSection("/#join")} className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-black transition hover:opacity-80">Join</Link>
           </nav>
 
           {/* mobile */}
           <div className="flex items-center gap-1 md:hidden">
-            <Link href="/join" className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-sm font-semibold uppercase tracking-wide text-black">Join</Link>
+            <Link href="/#join" onClick={toSection("/#join")} className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-sm font-semibold uppercase tracking-wide text-black">Join</Link>
             <button
               type="button"
               aria-label={open ? "Menü schliessen" : "Menü öffnen"}
@@ -91,9 +100,9 @@ export function SiteHeader() {
         className={`header-shimmer fixed inset-x-0 bottom-0 top-[calc(var(--header-h)+env(safe-area-inset-top))] bg-white/80 backdrop-blur-2xl transition-opacity duration-300 md:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
       >
         <ul className="relative flex flex-col gap-1 px-6 pt-8 text-4xl font-black uppercase tracking-tighter">
-          {[...navLinks, { href: "/login", label: "Login" }, { href: "/join", label: "Join" }].map((l) => (
+          {[...navLinks, { href: "/login", label: "Login" }, { href: "/#join", label: "Join" }].map((l) => (
             <li key={l.href}>
-              <Link href={l.href} onClick={() => setOpen(false)} className="block py-2 text-black active:text-[var(--accent)]">
+              <Link href={l.href} onClick={(e) => { setOpen(false); toSection(l.href)(e); }} className="block py-2 text-black active:text-[var(--accent)]">
                 {l.label}
               </Link>
             </li>

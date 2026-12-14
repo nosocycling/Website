@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
-import { anton, gochi } from "../brochure/fonts";
+import { anton } from "../brochure/fonts";
 
 /*
  * "Become a friend": a cyclist rides across the screen with the scroll while a banner slides the other way under him.
@@ -66,10 +66,12 @@ export function FriendsJoin({ date }: { date: ReactNode }) {
   const bannerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const collageRef = useRef<HTMLDivElement>(null);
+  const hintRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current!, stage = stageRef.current!;
     const rider = riderRef.current!, banner = bannerRef.current!, text = textRef.current!, collage = collageRef.current!;
+    const hint = hintRef.current!;
     const wheels = Array.from(rider.querySelectorAll<HTMLElement>("[data-wheel]"));
     const bodies = Array.from(rider.querySelectorAll<HTMLElement>("[data-frame]"));
     let frame = -1;
@@ -170,6 +172,9 @@ export function FriendsJoin({ date }: { date: ReactNode }) {
       });
       text.style.pointerEvents = p > P.text1 - 0.02 ? "auto" : "none";
 
+      // "scroll ↓" stays until the section has reached its final picture
+      hint.style.opacity = `${1 - seg(p, P.exit1 - 0.03, P.exit1)}`;
+
       // stickers get slapped onto the wall: big and tilted, then pressed flat
       stickers.forEach((el, i) => {
         const a = P.stick0 + i * P.stickStep;
@@ -265,7 +270,7 @@ export function FriendsJoin({ date }: { date: ReactNode }) {
 
         {/* text */}
         <div ref={textRef} className="pointer-events-none absolute text-black">
-          <p data-line className={`${gochi.className} -rotate-2 text-2xl text-[#f15374] opacity-0 sm:text-3xl`}>
+          <p data-line className="font-salted -rotate-2 text-2xl text-[var(--accent)] opacity-0 sm:text-3xl">
             vo Fründe für Fründe
           </p>
           <h2 data-line className={`${anton.className} mt-2 text-[clamp(2rem,4.4vw,4.2rem)] uppercase leading-[0.95] opacity-0`}>
@@ -290,6 +295,14 @@ export function FriendsJoin({ date }: { date: ReactNode }) {
           </div>
         </div>
 
+        {/* hint: keep scrolling until the section is done (like the hero) */}
+        <div
+          ref={hintRef}
+          aria-hidden
+          className="font-salted pointer-events-none absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-10 -translate-x-1/2 rounded-full bg-white/85 px-4 py-1.5 text-lg text-black shadow-sm backdrop-blur"
+        >
+          scroll ↓
+        </div>
         {/* sticker wall */}
         <div ref={collageRef} className="pointer-events-none absolute">
           {STICKERS.map((s) => (

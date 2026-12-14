@@ -7,7 +7,8 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as R
  * - Hover: the arm (or corner) nearest the pointer lifts a little, as if it is about to come off.
  * - Press: that arm peels further. Drag: the whole sticker comes off the surface and follows the pointer.
  * - Release: it sticks back down where you let go.
- * The parent must be positioned and sized: it is the drag area.
+ * The parent must be positioned and sized: it is the drag area. Dragging near the top or bottom of the
+ * screen scrolls the page, so a parent as big as the page lets the sticker go anywhere.
  * The image should be a PNG with a transparent background; its alpha gives the outline and the arms.
  */
 type Props = {
@@ -74,6 +75,8 @@ export default function StickerPeel({
   const st = useRef({ hover: false, pressed: false, dragging: false, wantDir: -Math.PI / 2, dir: -Math.PI / 2 });
   const drag = useRef<{ id: number; sx: number; sy: number; ox: number; oy: number } | null>(null);
   const offset = useRef({ x: 0, y: 0 });
+  const last = useRef({ x: 0, y: 0 }); // last pointer position (client px)
+  const scrollRaf = useRef(0);
 
   // size from the image's aspect ratio, and read its outline once loaded
   useEffect(() => {
@@ -246,21 +249,19 @@ export default function StickerPeel({
     aim(e);
     st.current.dir = st.current.wantDir; // grab the arm under the pointer right away
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: offset.current.x, oy: offset.current.y };
+    drag.current = { id: e.pointerId, sx: e.clientX + scrollX, sy: e.clientY + scrollY, ox: offset.current.x, oy: offset.current.y };
+    last.current = { x: e.clientX, y: e.clientY };
     st.current.pressed = true;
     st.current.hover = true;
   };
 
-  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    aim(e);
-    const dr = drag.current;
-    if (!dr || dr.id !== e.pointerId) return;
-    if (!st.current.dragging && Math.hypot(e.clientX - dr.sx, e.clientY - dr.sy) > 4) st.current.dragging = true;
-    if (!st.current.dragging) return;
+  // move the sticker to the pointer; positions are in page coordinates, so scrolling while dragging works
+  const moveTo = (clientX: number, clientY: number) => {
+    const dr = drag.current!;
     const el = rootRef.current!;
     const parent = el.offsetParent as HTMLElement | null;
-    let x = dr.ox + e.clientX - dr.sx;
-    let y = dr.oy + e.clientY - dr.sy;
+    let x = dr.ox + clientX + scrollX - dr.sx;
+    let y = dr.oy + clientY + scrollY - dr.sy;
     if (parent) {
       // keep the sticker's centre inside the drag area
       const pr = parent.getBoundingClientRect();
@@ -274,9 +275,38 @@ export default function StickerPeel({
     el.style.translate = `${x}px ${y}px`;
   };
 
+  // near the top or bottom edge of the screen the page scrolls along, so the sticker can go anywhere on the page
+  const autoScroll = () => {
+    scrollRaf.current = 0;
+    if (!drag.current || !st.current.dragging) return;
+    const edge = Math.min(90, innerHeight * 0.12);
+    const { x, y } = last.current;
+    const v = y < edge ? -(1 - y / edge) : y > innerHeight - edge ? 1 - (innerHeight - y) / edge : 0;
+    if (v) {
+      scrollBy({ top: v * 18, behavior: "instant" }); // the page has smooth scrolling on: that would lag behind
+      moveTo(x, y);
+    }
+    scrollRaf.current = requestAnimationFrame(autoScroll);
+  };
+
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    aim(e);
+    const dr = drag.current;
+    if (!dr || dr.id !== e.pointerId) return;
+    last.current = { x: e.clientX, y: e.clientY };
+    if (!st.current.dragging && Math.hypot(e.clientX + scrollX - dr.sx, e.clientY + scrollY - dr.sy) > 4) {
+      st.current.dragging = true;
+      if (!scrollRaf.current) scrollRaf.current = requestAnimationFrame(autoScroll);
+    }
+    if (!st.current.dragging) return;
+    moveTo(e.clientX, e.clientY);
+  };
+
   const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (drag.current?.id !== e.pointerId) return;
     drag.current = null;
+    cancelAnimationFrame(scrollRaf.current);
+    scrollRaf.current = 0;
     st.current.pressed = false;
     st.current.dragging = false;
     if (e.pointerType !== "mouse") st.current.hover = false;
