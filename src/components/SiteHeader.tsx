@@ -67,13 +67,14 @@ export function SiteHeader() {
                 {l.label}
               </Link>
             ))}
-            <Link href="/login" className="text-black/75 transition hover:text-black">Login</Link>
-            <Link href="/#join" onClick={toSection("/#join")} className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-black transition hover:opacity-80">Join</Link>
+            <Link href="/#join" onClick={toSection("/#join")} className="text-black/75 transition hover:text-black">Join</Link>
+            <Link href="/login" className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-black transition hover:opacity-80">Login</Link>
           </nav>
 
           {/* mobile */}
           <div className="flex items-center gap-1 md:hidden">
-            <Link href="/#join" onClick={toSection("/#join")} className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-sm font-semibold uppercase tracking-wide text-black">Join</Link>
+            <Link href="/#join" onClick={toSection("/#join")} className="px-3 py-1.5 text-sm font-semibold uppercase tracking-wide text-black/75">Join</Link>
+            <Link href="/login" className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-sm font-semibold uppercase tracking-wide text-black">Login</Link>
             <button
               type="button"
               aria-label={open ? "Menü schliessen" : "Menü öffnen"}
@@ -100,7 +101,7 @@ export function SiteHeader() {
         className={`header-shimmer fixed inset-x-0 bottom-0 top-[calc(var(--header-h)+env(safe-area-inset-top))] bg-white/80 backdrop-blur-2xl transition-opacity duration-300 md:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
       >
         <ul className="relative flex flex-col gap-1 px-6 pt-8 text-4xl font-black uppercase tracking-tighter">
-          {[...navLinks, { href: "/login", label: "Login" }, { href: "/#join", label: "Join" }].map((l) => (
+          {[...navLinks, { href: "/#join", label: "Join" }, { href: "/login", label: "Login" }].map((l) => (
             <li key={l.href}>
               <Link href={l.href} onClick={(e) => { setOpen(false); toSection(l.href)(e); }} className="block py-2 text-black active:text-[var(--accent)]">
                 {l.label}
