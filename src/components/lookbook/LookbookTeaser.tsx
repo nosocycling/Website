@@ -3,24 +3,26 @@ import { HOME_KITS, PIECES } from "@/data/home-kits";
 import { LOOKBOOK } from "@/data/lookbook";
 
 /*
- * Section 3 on the homepage: three kits and the big "Alli Kits" button to the lookbook. No JavaScript: on phones the kits are a row you swipe through (scroll snap),
+ * Section 3 on the homepage: two kits and a pink tile to the whole lookbook. No JavaScript: on phones the kits are a row you swipe through (scroll snap),
  * on wide screens three columns.
  */
+
+const TEASER_KITS = HOME_KITS.slice(0, 2);
 
 export function LookbookTeaser() {
   return (
     <section id="lookbook" aria-labelledby="lookbook-title" className="py-20">
       <div className="mx-auto max-w-6xl px-5">
-        <p className="font-salted rotate-2 text-xl text-[var(--accent)]">swipe mal →</p>
+        <p className="font-salted rotate-2 text-xl text-[var(--accent)]">drum hemers selber gmacht</p>
         <h2 id="lookbook-title" className="mt-2 text-[clamp(2.5rem,11vw,5rem)] font-black uppercase leading-[0.9] tracking-tighter">
           Lookbook
         </h2>
-        <p className="mt-3 max-w-md text-foreground/60">Drei Kits aus dem aktuellen Drop. Alle Teile, alle Farben im Lookbook.</p>
+        <p className="mt-3 max-w-md text-foreground/60">Zwei Kits aus dem aktuellen Drop. Alle Teile, alle Farben im Lookbook.</p>
       </div>
 
       {/* kits: a swipeable row on phones, a grid from md up */}
       <ul className="mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-4 [scrollbar-width:none] md:mx-auto md:grid md:max-w-6xl md:grid-cols-3 md:gap-5 md:overflow-visible [&::-webkit-scrollbar]:hidden">
-        {HOME_KITS.map((k) => (
+        {TEASER_KITS.map((k) => (
           <li key={k.name} className="w-[78%] shrink-0 snap-center sm:w-[46%] md:w-auto">
             <Link href={`/lookbook#${k.photo}`} className="group block">
               <div className="relative overflow-hidden rounded-2xl bg-neutral-200">
@@ -48,30 +50,21 @@ export function LookbookTeaser() {
           </li>
         ))}
 
-        {/* phones: the end of the swipe row leads to all kits */}
-        <li className="w-[78%] shrink-0 snap-center sm:w-[46%] md:hidden">
+        {/* third spot: the pink tile to all kits */}
+        <li className="w-[78%] shrink-0 snap-center sm:w-[46%] md:w-auto">
           <Link
             href="/lookbook"
-            className="flex aspect-[3/4] flex-col justify-between rounded-2xl bg-[var(--accent)] p-5 text-black"
+            className="flex aspect-[3/4] flex-col justify-between rounded-2xl bg-[var(--accent)] p-5 text-black transition hover:-rotate-1 hover:scale-[1.02]"
           >
             <span className="font-salted -rotate-3 text-2xl">no meh?</span>
             <span>
-              <span className="block text-6xl font-black leading-none tracking-tighter">+{LOOKBOOK.length - HOME_KITS.length}</span>
+              <span className="block text-6xl font-black leading-none tracking-tighter">+{LOOKBOOK.length - TEASER_KITS.length}</span>
               <span className="mt-2 block text-2xl font-black uppercase leading-none tracking-tighter">Alli Kits →</span>
             </span>
           </Link>
         </li>
       </ul>
 
-      <div className="mx-auto max-w-6xl px-5">
-        <Link
-          href="/lookbook"
-          className="cta-glow mt-8 flex w-full items-center justify-center rounded-full bg-[var(--accent)] px-8 py-5 text-black md:mx-auto md:w-fit md:min-w-[26rem]"
-        >
-          <span className="font-salted text-5xl leading-none sm:text-6xl">Alli Kits</span>
-        </Link>
-
-      </div>
     </section>
   );
 }
