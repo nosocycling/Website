@@ -3,8 +3,7 @@ import { HOME_KITS, PIECES } from "@/data/home-kits";
 import { LOOKBOOK } from "@/data/lookbook";
 
 /*
- * Section 3 on the homepage: three kits, the prices (a big selling point, so loud and clear) and how
- * production works. No JavaScript: on phones the kits are a row you swipe through (scroll snap),
+ * Section 3 on the homepage: three kits and the big "Alli Kits" button to the lookbook. No JavaScript: on phones the kits are a row you swipe through (scroll snap),
  * on wide screens three columns.
  */
 
@@ -67,43 +66,12 @@ export function LookbookTeaser() {
       <div className="mx-auto max-w-6xl px-5">
         <Link
           href="/lookbook"
-          className="cta-glow mt-8 flex w-full items-center justify-center rounded-full bg-[var(--accent)] px-8 py-5 text-black md:mx-auto md:w-fit md:min-w-[26rem]"
+          className="cta-glow mt-8 flex w-full items-center justify-center rounded-[2.4rem_1.4rem_2.6rem_1.2rem/1.6rem_2.5rem_1.4rem_2.4rem] bg-[var(--accent)] px-8 py-5 text-black md:mx-auto md:w-fit md:min-w-[26rem]"
         >
-          <span className="text-4xl font-black uppercase leading-none tracking-tighter sm:text-5xl">Alli Kits</span>
+          <span aria-hidden className="hand-stroke" />
+          <span aria-hidden className="hand-stroke" />
+          <span className="font-salted text-5xl leading-none sm:text-6xl">Alli Kits</span>
         </Link>
-
-        {/* prices: the same for every kit, a big selling point */}
-        <div className="mt-12 rounded-3xl bg-neutral-950 p-6 text-white sm:p-10">
-          <div className="flex items-start justify-between gap-4">
-            <h3 className="text-[clamp(2.25rem,11vw,4rem)] font-black uppercase leading-[0.9] tracking-tighter">
-              Weniger zahle,
-              <br />
-              besser usgseh.
-            </h3>
-            <p className="font-salted mt-1 shrink-0 rotate-6 text-xl text-[var(--accent)] sm:text-2xl">kein witz!</p>
-          </div>
-          <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/15 sm:grid-cols-4">
-            {PIECES.map((p) => (
-              <li key={p.id} className="bg-neutral-950 p-3 sm:p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element -- small pre-cropped WebP */}
-                <img
-                  src={p.image}
-                  alt={p.alt}
-                  width={480}
-                  height={480}
-                  loading="lazy"
-                  decoding="async"
-                  className="mb-3 aspect-square w-full rounded-xl bg-neutral-800 object-cover"
-                />
-                <span className="block text-sm font-bold uppercase tracking-widest text-white/55">{p.label}</span>
-                <span className="mt-1 block text-4xl font-black tracking-tighter sm:text-5xl">
-                  {p.price}
-                  <span className="ml-1 text-base font-bold tracking-normal text-white/55">CHF</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
 
       </div>
     </section>

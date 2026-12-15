@@ -48,42 +48,25 @@ export default function LookbookPage() {
   return (
     <div className="pb-10">
       {/* intro */}
-      {/* computer: back button fixed at the far left, always visible while scrolling */}
-      <Link
-        href="/"
-        className="fixed left-5 top-[calc(var(--header-h)+env(safe-area-inset-top)+0.6rem)] z-50 hidden items-center gap-1.5 rounded-full border border-foreground/15 bg-white/85 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide shadow-sm backdrop-blur-xl hover:border-foreground md:inline-flex"
-      >
-        <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M19 12H5M11 18l-6-6 6-6" />
-        </svg>
-        Zrugg
-      </Link>
 
       <section className="mx-auto max-w-5xl px-5 pt-4 sm:pt-8 md:pt-16">
-        {/* phone: back link above the intro (the kit row below carries an arrow once you scroll) */}
+        {/* back to the home page, above the intro (scrolls away; the logo in the header also leads home) */}
         <Link
           href="/"
-          className="-ml-2 inline-flex md:hidden items-center gap-1.5 rounded-full px-2 py-2 text-sm font-semibold uppercase tracking-wide text-foreground/70 hover:text-foreground"
+          className="-ml-2 inline-flex items-center gap-1.5 rounded-full px-2 py-2 text-sm font-semibold uppercase tracking-wide text-foreground/70 hover:text-foreground"
         >
           <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5M11 18l-6-6 6-6" />
           </svg>
           Zrugg
         </Link>
-        <div className="mt-4 sm:mt-6 md:hidden" />
+        <div className="mt-4 sm:mt-6" />
         <p className="font-salted -rotate-2 text-xl text-[var(--accent)]">alli kits</p>
         <h1 className="mt-1 text-[clamp(3rem,15vw,7rem)] font-black uppercase leading-[0.85] tracking-tighter">Lookbook</h1>
         <p className="mt-4 max-w-md text-lg text-foreground/70">
           {LOOKBOOK.length} Kits. Trikot, Weste, Jacke und Bib gibt es in jedem Design, immer zum gleichen Preis.
         </p>
 
-        <ul className="mt-6 flex flex-wrap gap-2">
-          {PIECES.map((p) => (
-            <li key={p.id} className="rounded-full bg-neutral-950 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white">
-              {p.label} <span className="text-[var(--accent)]">{p.price}.–</span>
-            </li>
-          ))}
-        </ul>
 
         <p className="mt-6 max-w-lg text-sm text-foreground/60">
           Produziert wird nur, was bestellt wurde: drei Bestellfenster pro Saison, rund drei Wochen nach Schluss ist dein Kit
@@ -93,12 +76,12 @@ export default function LookbookPage() {
       </section>
 
       {/* jump to a kit */}
-      <KitNav kits={LOOKBOOK.map(({ slug, name }) => ({ slug, name }))} />
+      <KitNav kits={LOOKBOOK.map(({ slug, name, colors }) => ({ slug, name, colors }))} />
 
       {/* the kits */}
       <div className="mx-auto max-w-5xl">
         {LOOKBOOK.map((k, i) => (
-          <article key={k.slug} id={k.slug} aria-labelledby={`${k.slug}-title`} className="scroll-mt-16 border-b border-foreground/10 py-12 last:border-b-0">
+          <article key={k.slug} id={k.slug} aria-labelledby={`${k.slug}-title`} className="scroll-mt-28 border-b border-foreground/10 py-12 last:border-b-0">
             <header className="flex items-baseline gap-3 px-5 md:px-0">
               <span className="font-mono text-sm text-foreground/40">{String(i + 1).padStart(2, "0")}</span>
               <h2 id={`${k.slug}-title`} className="text-[clamp(2.25rem,10vw,4rem)] font-black uppercase leading-[0.9] tracking-tighter">
@@ -127,15 +110,25 @@ export default function LookbookPage() {
               />
             </figure>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 px-5 md:px-0">
-              <p className="text-sm text-foreground/60">
-                {k.pieces.map((id) => `${label(id).label} ${label(id).price}.–`).join(" · ")}
-              </p>
+            {/* the pieces with their prices */}
+            <ul className="mx-5 mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 md:mx-0">
+              {k.pieces.map((id) => (
+                <li key={id} className="flex items-end justify-between rounded-2xl bg-neutral-100 px-4 pb-3 pt-3.5">
+                  <span className="text-xs font-bold uppercase tracking-widest text-foreground/55">{label(id).label}</span>
+                  <span className="flex items-baseline gap-1">
+                    <span className="font-salted -rotate-3 text-4xl leading-none text-foreground">{label(id).price}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-foreground/45">CHF</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-5 flex px-5 md:px-0">
               <Link
                 href="/members/kit-builder"
-                className="ml-auto rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-black hover:opacity-80"
+                className="btn-hand ml-auto bg-[var(--accent)] px-6 py-2.5 text-black hover:opacity-80"
               >
-                Kit zusammenstellen
+                Kit zämestelle
               </Link>
             </div>
           </article>

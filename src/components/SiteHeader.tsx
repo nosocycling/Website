@@ -68,13 +68,13 @@ export function SiteHeader() {
               </Link>
             ))}
             <Link href="/#join" onClick={toSection("/#join")} className="text-black/75 transition hover:text-black">Join</Link>
-            <Link href="/login" className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-black transition hover:opacity-80">Login</Link>
+            <Link href="/login" className="btn-hand btn-hand-sm bg-[var(--accent)] px-4 py-1 normal-case text-black transition hover:opacity-80">Login</Link>
           </nav>
 
           {/* mobile */}
           <div className="flex items-center gap-1 md:hidden">
             <Link href="/#join" onClick={toSection("/#join")} className="px-3 py-1.5 text-sm font-semibold uppercase tracking-wide text-black/75">Join</Link>
-            <Link href="/login" className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-sm font-semibold uppercase tracking-wide text-black">Login</Link>
+            <Link href="/login" className="btn-hand btn-hand-sm bg-[var(--accent)] px-4 py-1 text-black">Login</Link>
             <button
               type="button"
               aria-label={open ? "Menü schliessen" : "Menü öffnen"}

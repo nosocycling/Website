@@ -74,12 +74,12 @@ export function KitBuilder({ windowOpen, windowLabel }: { windowOpen: boolean; w
           {selected.length > 0 && windowOpen ? (
             <Link
               href={orderHref}
-              className="block rounded-full bg-[var(--accent)] px-5 py-3 text-center font-bold uppercase tracking-wide text-black hover:opacity-80"
+              className="btn-hand btn-hand-lg block bg-[var(--accent)] px-5 py-2.5 text-center text-black hover:opacity-80"
             >
               Dieses Kit bestellen
             </Link>
           ) : (
-            <span className="block rounded-full bg-foreground/10 px-5 py-3 text-center font-bold uppercase tracking-wide text-foreground/40">
+            <span className="btn-hand btn-hand-lg block bg-foreground/10 px-5 py-2.5 text-center text-foreground/40 [--btn-line:rgb(0_0_0/0.3)]">
               Dieses Kit bestellen
             </span>
           )}

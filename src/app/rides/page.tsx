@@ -27,10 +27,10 @@ export default function RidesPage() {
       </section>
 
       <div className="mt-14 flex flex-wrap gap-4">
-        <Link href="/join" className="rounded-full bg-[var(--accent)] px-7 py-3 font-bold uppercase tracking-wide text-black hover:opacity-80">
+        <Link href="/join" className="btn-hand btn-hand-lg bg-[var(--accent)] px-7 py-2.5 text-black hover:opacity-80">
           Ich habe einen Code
         </Link>
-        <Link href="/login" className="rounded-full border border-foreground/30 px-7 py-3 font-bold uppercase tracking-wide hover:border-foreground">
+        <Link href="/login" className="btn-hand btn-hand-lg px-7 py-2.5">
           Login
         </Link>
       </div>

@@ -6,6 +6,7 @@ import StickerPeel from "@/components/sticker/StickerPeel";
 import { ScrollToHash } from "@/components/ScrollToHash";
 import { FriendsJoin } from "@/components/friends/FriendsJoin";
 import { NextRideDate } from "@/components/friends/NextRideDate";
+import { EndRide } from "@/components/friends/EndRide";
 
 export default function Home() {
   return (
@@ -46,7 +47,7 @@ export default function Home() {
         </p>
         <a
           href="#join"
-          className="mt-8 inline-block rounded-full bg-[var(--accent)] px-7 py-3 font-bold uppercase tracking-wide text-black hover:opacity-80"
+          className="btn-hand btn-hand-md mt-8 inline-block whitespace-nowrap bg-[var(--accent)] px-7 py-2.5 text-black hover:opacity-80"
         >
           Werde Teil der Community
         </a>
@@ -60,6 +61,9 @@ export default function Home() {
 
       {/* 5 · Kalender: nächste Termine, .ics pro Termin, Abo */}
       <CalendarList />
+
+      {/* 6 · Ende: der Velofahrer fährt rein, "Du bisch am Änd vo de Siite aacho", dann ein grosser Knopf */}
+      <EndRide />
     </div>
   );
 }

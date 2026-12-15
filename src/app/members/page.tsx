@@ -99,7 +99,7 @@ async function Dashboard() {
               {open.note && <p className="mt-3 text-sm opacity-80">{open.note}</p>}
               <Link
                 href="/members/kit-builder"
-                className={`mt-5 inline-block rounded-full px-6 py-3 text-sm font-bold uppercase tracking-wide ${
+                className={`btn-hand mt-5 inline-block px-6 py-2.5 ${
                   u.tone === "red" ? "bg-white text-black" : "bg-neutral-950 text-white"
                 }`}
               >
@@ -199,7 +199,7 @@ async function Dashboard() {
             ) : points >= reward.points_needed ? (
               <form action={claimReward}>
                 <input type="hidden" name="reward_id" value={reward.id} />
-                <button className="rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-bold uppercase text-black">Ilöse</button>
+                <button className="btn-hand btn-hand-sm bg-[var(--accent)] px-4 py-1.5 text-black">Ilöse</button>
               </form>
             ) : null}
           </div>

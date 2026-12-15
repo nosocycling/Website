@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { EVENTS, KIND_LABEL, MONTHS, todayISO, type CalEvent, type EventKind } from "./events";
 import { eventId } from "@/lib/ics";
+import { RideSignup } from "./RideSignup";
 
 /*
  * The calendar section on the home page, in the style of an editorial event list: the month as a big
  * heading, then one row per date with day and date, a photo and the title. Filter chips on top.
- * Tap a row for the details, "Zum Kalender" (.ics) and the route on Strava.
+ * Tap a row for the details, "Sign up" (rides and events: first name + phone) and the route on Strava.
  * PLATZHALTER: one photo per kind (public/calendar/<kind>-320/-640.webp) until there are photos per date.
  */
 
@@ -108,22 +109,22 @@ function Row({ e }: { e: CalEvent }) {
 
       <div id={`cal-${id}`} hidden={!open} className="pb-5 sm:pl-[22rem]">
         {e.note && <p className="text-foreground/80">{e.note}</p>}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href={`/kalender.ics?e=${id}`} className="rounded-full bg-black px-4 py-2 text-sm font-bold uppercase tracking-wide text-white">
-            + Zum Kalender
-          </a>
+        <div className="mt-4 flex flex-wrap gap-3">
+          {(e.kind === "ride" || e.kind === "event") && (
+            <RideSignup event={e} id={id} when={`${wd}, ${dd}${e.time ? ` · ${e.time} Uhr` : ""}${place ? ` · ${place}` : ""}`} />
+          )}
           {e.strava && (
             <a
               href={e.strava}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full bg-[#fc4c02] px-4 py-2 text-sm font-bold uppercase tracking-wide text-white"
+              className="btn-hand bg-[#fc4c02] px-5 py-2 text-white"
             >
               Route auf Strava ↗
             </a>
           )}
           {e.link && (
-            <Link href={e.link.href} className="rounded-full border-2 border-black px-4 py-1.5 text-sm font-bold uppercase tracking-wide">
+            <Link href={e.link.href} className="btn-hand px-5 py-2">
               {e.link.label}
             </Link>
           )}
@@ -201,7 +202,7 @@ export function CalendarList() {
         <button
           type="button"
           onClick={() => setAll((a) => !a)}
-          className="mt-6 rounded-full border border-foreground/15 px-5 py-2.5 text-sm font-bold uppercase tracking-wide hover:border-foreground"
+          className="btn-hand mt-6 px-5 py-2"
         >
           {all ? "Weniger aazeige" : `Alli ${upcoming.length} Termin aazeige`}
         </button>

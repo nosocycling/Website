@@ -21,7 +21,7 @@ export function Button({ children, pending }: { children: ReactNode; pending?: b
     <button
       type="submit"
       disabled={pending}
-      className="bg-foreground px-6 py-4 text-sm font-black uppercase tracking-widest text-background transition hover:bg-[var(--accent)] hover:text-black disabled:opacity-50"
+      className="btn-hand btn-hand-lg bg-foreground px-6 py-3 text-background transition hover:bg-[var(--accent)] hover:text-black disabled:opacity-50"
     >
       {pending ? "…" : children}
     </button>

@@ -28,7 +28,7 @@ export function ShareInvite({ url }: { url: string }) {
         <button
           type="button"
           onClick={share}
-          className="flex-1 rounded-full bg-neutral-950 px-5 py-3 text-sm font-bold uppercase tracking-wide text-white active:scale-[0.98]"
+          className="btn-hand flex-1 bg-neutral-950 px-5 py-2.5 text-white"
         >
           {copied ? "Kopiert ✓" : "Link teilen"}
         </button>
@@ -36,7 +36,7 @@ export function ShareInvite({ url }: { url: string }) {
           href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`}
           target="_blank"
           rel="noreferrer"
-          className="rounded-full border border-foreground/15 px-5 py-3 text-sm font-bold uppercase tracking-wide"
+          className="btn-hand px-5 py-2.5"
         >
           WhatsApp
         </a>
