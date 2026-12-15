@@ -66,10 +66,8 @@ export function LookbookTeaser() {
       <div className="mx-auto max-w-6xl px-5">
         <Link
           href="/lookbook"
-          className="cta-glow mt-8 flex w-full items-center justify-center rounded-[2.4rem_1.4rem_2.6rem_1.2rem/1.6rem_2.5rem_1.4rem_2.4rem] bg-[var(--accent)] px-8 py-5 text-black md:mx-auto md:w-fit md:min-w-[26rem]"
+          className="cta-glow mt-8 flex w-full items-center justify-center rounded-full bg-[var(--accent)] px-8 py-5 text-black md:mx-auto md:w-fit md:min-w-[26rem]"
         >
-          <span aria-hidden className="hand-stroke" />
-          <span aria-hidden className="hand-stroke" />
           <span className="font-salted text-5xl leading-none sm:text-6xl">Alli Kits</span>
         </Link>
 

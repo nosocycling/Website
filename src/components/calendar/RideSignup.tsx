@@ -50,7 +50,7 @@ export function RideSignup({ event, id, when }: { event: CalEvent; id: string; w
               <p className="font-salted -rotate-2 text-3xl text-[var(--accent)]">merci{state.name ? `, ${state.name}` : ""}!</p>
               <p className="mt-3 text-lg font-medium">Du bisch aagmäldet für {event.title}.</p>
               <p className="mt-1 text-foreground/60">{when}</p>
-              <button type="button" onClick={() => ref.current?.close()} className="btn-hand mt-6 px-6 py-2">
+              <button type="button" onClick={() => ref.current?.close()} className="btn-hand mt-6 border-2 border-foreground px-6 py-1.5">
                 Super
               </button>
             </div>

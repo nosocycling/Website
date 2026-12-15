@@ -152,11 +152,9 @@ export function EndRide() {
           <button
             type="button"
             onClick={() => setTapped(true)}
-            className="cta-glow relative flex items-center justify-center whitespace-nowrap rounded-[2.4rem_1.4rem_2.6rem_1.2rem/1.6rem_2.5rem_1.4rem_2.4rem] bg-[var(--accent)] px-10 py-5 text-black"
+            className="cta-glow relative flex items-center justify-center whitespace-nowrap rounded-full bg-[var(--accent)] px-10 py-5 text-black"
           >
-            <span aria-hidden className="hand-stroke" />
-            <span aria-hidden className="hand-stroke" />
-            <span className="font-salted text-5xl leading-none sm:text-6xl">{tapped ? "chunnt bald 👀" : "Drück mi!"}</span>
+                <span className="font-salted text-5xl leading-none sm:text-6xl">{tapped ? "chunnt bald 👀" : "Drück mi!"}</span>
           </button>
         </div>
       </div>

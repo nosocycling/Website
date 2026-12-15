@@ -124,7 +124,7 @@ function Row({ e }: { e: CalEvent }) {
             </a>
           )}
           {e.link && (
-            <Link href={e.link.href} className="btn-hand px-5 py-2">
+            <Link href={e.link.href} className="btn-hand border-2 border-foreground px-5 py-1.5">
               {e.link.label}
             </Link>
           )}
@@ -202,7 +202,7 @@ export function CalendarList() {
         <button
           type="button"
           onClick={() => setAll((a) => !a)}
-          className="btn-hand mt-6 px-5 py-2"
+          className="btn-hand mt-6 border-2 border-foreground px-5 py-1.5"
         >
           {all ? "Weniger aazeige" : `Alli ${upcoming.length} Termin aazeige`}
         </button>

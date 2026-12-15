@@ -36,16 +36,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <AdobeFonts />
-        {/* pencil look for the hand-drawn button outlines (.btn-hand in globals.css): wobbly line, grainy stroke */}
-        <svg aria-hidden width="0" height="0" className="absolute">
-          <filter id="pencil" x="-5%" y="-20%" width="110%" height="140%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="wobble" />
-            <feDisplacementMap in="SourceGraphic" in2="wobble" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="line" />
-            <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="2" result="grain" />
-            <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.2 0 0 0 1.9" result="grainA" />
-            <feComposite in="line" in2="grainA" operator="in" />
-          </filter>
-        </svg>
         <SiteHeader />
         {/* the header is fixed: every page but the homepage (whose hero runs under it) starts below it */}
         <HideOnHome>

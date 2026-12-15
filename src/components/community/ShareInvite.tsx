@@ -36,7 +36,7 @@ export function ShareInvite({ url }: { url: string }) {
           href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`}
           target="_blank"
           rel="noreferrer"
-          className="btn-hand px-5 py-2.5"
+          className="btn-hand border-2 border-foreground px-5 py-2"
         >
           WhatsApp
         </a>

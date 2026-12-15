@@ -30,7 +30,7 @@ export default function RidesPage() {
         <Link href="/join" className="btn-hand btn-hand-lg bg-[var(--accent)] px-7 py-2.5 text-black hover:opacity-80">
           Ich habe einen Code
         </Link>
-        <Link href="/login" className="btn-hand btn-hand-lg px-7 py-2.5">
+        <Link href="/login" className="btn-hand btn-hand-lg border-2 border-foreground px-7 py-2">
           Login
         </Link>
       </div>

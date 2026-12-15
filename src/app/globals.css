@@ -174,15 +174,11 @@ body {
   .cta-glow, .cta-glow::before, .cta-glow::after { animation: none; }
 }
 
-/* ---------- Buttons: Salted lettering and a hand-drawn pencil outline ----------
- * .btn-hand on any button or button-like link. Two pencil strokes (::before, ::after) sit just outside the
- * edge, each a bit off and wobbled by the SVG filter #pencil (in the root layout), so it looks drawn by hand.
- * The strokes are black; on dark ground set --btn-line (e.g. [--btn-line:#fff]).
- * Not layered on purpose: it wins over Tailwind's font, case and border utilities on the same element.
+/* ---------- Buttons: Salted lettering ----------
+ * .btn-hand on any button or button-like link: Salted instead of the bold uppercase sans.
+ * Not layered on purpose: it wins over Tailwind's font and case utilities on the same element.
  */
 .btn-hand {
-  position: relative;
-  isolation: isolate;
   font-family: var(--font-salted);
   font-weight: 400;
   font-style: normal;
@@ -190,41 +186,11 @@ body {
   letter-spacing: 0;
   font-size: 1.2rem;
   line-height: 1.15;
-  border-color: transparent;
-  border-radius: 1.5rem 0.9rem 1.7rem 0.8rem / 1rem 1.6rem 0.9rem 1.5rem;
+  border-radius: 9999px;
 }
 .btn-hand-sm { font-size: 1.05rem; }
 .btn-hand-md { font-size: 1.4rem; }
 .btn-hand-lg { font-size: 1.6rem; }
-.btn-hand::before,
-.btn-hand::after,
-.hand-stroke {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  border: 2px solid var(--btn-line, #111);
-  filter: url(#pencil);
-}
-.btn-hand::before,
-.hand-stroke {
-  inset: -2px;
-  border-radius: 1.7rem 1rem 1.5rem 0.9rem / 1.1rem 1.5rem 1rem 1.6rem;
-}
-.btn-hand::after,
-.hand-stroke + .hand-stroke {
-  inset: -4px -1px -1px -3px;
-  border-width: 1.5px;
-  opacity: 0.6;
-  border-radius: 1rem 1.8rem 0.9rem 1.6rem / 1.6rem 0.9rem 1.7rem 1rem;
-  transform: rotate(-0.8deg);
-  transition: transform 0.2s ease;
-}
-.btn-hand:hover::after,
-.btn-hand:focus-visible::after,
-.cta-glow:hover .hand-stroke + .hand-stroke {
-  transform: rotate(0.8deg) translate(1px, -1px);
-}
-.btn-hand:active { translate: 0 1px; }
 
 /* ---------- Join: stickers slapped onto the wall when it comes into view (FriendsJoin) ---------- */
 .sticker-slap {

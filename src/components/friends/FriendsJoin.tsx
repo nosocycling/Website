@@ -69,7 +69,7 @@ export function FriendsJoin({ date }: { date: ReactNode }) {
               <a href="#kalender" className="btn-hand bg-black px-6 py-2.5 text-white hover:opacity-80">
                 Zum Kalender
               </a>
-              <Link href="/join" className="btn-hand px-6 py-2.5">
+              <Link href="/join" className="btn-hand border-2 border-foreground px-6 py-2">
                 Ich ha en Ihladigscode
               </Link>
             </div>

@@ -79,7 +79,7 @@ export function KitBuilder({ windowOpen, windowLabel }: { windowOpen: boolean; w
               Dieses Kit bestellen
             </Link>
           ) : (
-            <span className="btn-hand btn-hand-lg block bg-foreground/10 px-5 py-2.5 text-center text-foreground/40 [--btn-line:rgb(0_0_0/0.3)]">
+            <span className="btn-hand btn-hand-lg block bg-foreground/10 px-5 py-2.5 text-center text-foreground/40">
               Dieses Kit bestellen
             </span>
           )}
