@@ -135,7 +135,7 @@ export default function DetailsPage() {
           Wieso es NOSO git
         </h2>
         <div className="mt-8 grid items-start gap-6 md:grid-cols-2">
-          {/* the photo with the hand-written lines on top (Salted, like on Instagram) */}
+          {/* the photo with the names written on it (Salted) */}
           <figure className="relative overflow-hidden rounded-2xl bg-neutral-800">
             {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP */}
             <img
@@ -149,21 +149,9 @@ export default function DetailsPage() {
               decoding="async"
               className="w-full"
             />
-            <figcaption aria-hidden className="font-salted pointer-events-none absolute inset-0 text-[#e8653f]">
-              <span className="absolute left-[8%] top-[6%] -rotate-3 text-[clamp(1.6rem,7.5vw,2.6rem)] leading-[0.95]">
-                darum hemmer
-                <br />
-                NOSO gründet
-              </span>
+            <figcaption aria-hidden className="font-salted pointer-events-none absolute inset-0 text-white">
               <span className="absolute left-[12%] top-[38%] text-[clamp(1.2rem,5vw,1.8rem)] text-white">Mick</span>
               <span className="absolute left-[68%] top-[50%] text-[clamp(1.2rem,5vw,1.8rem)] text-white">Tim</span>
-              <span className="absolute bottom-[8%] right-[7%] -rotate-3 text-right text-[clamp(1.4rem,6.5vw,2.3rem)] leading-[0.95]">
-                geili Designs
-                <br />
-                top Qualität
-                <br />
-                fairi Priise
-              </span>
             </figcaption>
           </figure>
           <div>
