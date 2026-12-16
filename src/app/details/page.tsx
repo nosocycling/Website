@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 /*
  * Everything in detail, linked from the "Details" button under the second statement on the home page:
  * how ordering works, why Tim and Mick started NOSO, and the fabrics and details of every piece.
- * PLATZHALTER: founders photo and text, detail shots (zipper, fabric, pad…) still to come.
+ * PLATZHALTER: founders text, detail shots (zipper, fabric, pad…) still to come.
  */
 
 const STEPS = [
@@ -135,7 +135,18 @@ export default function DetailsPage() {
           Wieso es NOSO git
         </h2>
         <div className="mt-8 grid items-start gap-6 md:grid-cols-2">
-          <ImagePlaceholder color="#e8548a" label="Foto Tim & Mick" className="aspect-[4/5] w-full rounded-2xl" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP */}
+          <img
+            src="/about/founders-1170.webp"
+            srcSet="/about/founders-640.webp 640w, /about/founders-1170.webp 1170w"
+            sizes="(min-width: 768px) 480px, 100vw"
+            alt="Mick mit einer Banane im Mund und Tim auf dem Velo, dazu handgeschrieben: Darum hemmer NOSO gründet. Geili Designs, top Qualität, fairi Priise."
+            width={1170}
+            height={1463}
+            loading="lazy"
+            decoding="async"
+            className="w-full rounded-2xl bg-neutral-200"
+          />
           <div>
             <PlaceholderBadge label="Text folgt" />
             <p className="mt-4 text-lg text-foreground/75">
