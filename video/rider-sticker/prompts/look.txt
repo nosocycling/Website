@@ -1,0 +1,3 @@
+Edit the reference image: the rider has stopped and turns his head to look straight into the camera, at the viewer, with a cheeky grin (as if saying "still here?"). Turn only the head and neck: face towards the camera, helmet turns with the head. Shoulders, upper body, arms, hands on the brake hoods, legs, feet and pedals stay exactly as they are.
+Keep everything else pixel-identical and at exactly the same position and size: the jersey, gilet, bib shorts, socks, shoes, the white frame, fork, handlebar, saddle, cranks, chainrings, chain, derailleur, cassette and both wheels.
+Same camera, same framing, same light. Pure flat white background (#FFFFFF), no shadow.
