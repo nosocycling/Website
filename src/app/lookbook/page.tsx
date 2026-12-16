@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LOOKBOOK, type LookbookKit } from "@/data/lookbook";
 import { PIECES } from "@/data/home-kits";
 import { KitNav } from "@/components/lookbook/KitNav";
+import { BackHomeLink } from "@/components/ScrollToHash";
 
 export const metadata: Metadata = {
   title: "Lookbook",
@@ -50,16 +51,15 @@ export default function LookbookPage() {
       {/* intro */}
 
       <section className="mx-auto max-w-5xl px-5 pt-4 sm:pt-8 md:pt-16">
-        {/* back to the home page, above the intro (scrolls away; the logo in the header also leads home) */}
-        <Link
-          href="/"
+        {/* back to the home page, to where you came from (scrolls away; the logo in the header leads to the top) */}
+        <BackHomeLink
           className="-ml-2 inline-flex items-center gap-1.5 rounded-full px-2 py-2 text-sm font-semibold uppercase tracking-wide text-foreground/70 hover:text-foreground"
         >
           <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5M11 18l-6-6 6-6" />
           </svg>
           Zrugg
-        </Link>
+        </BackHomeLink>
         <div className="mt-4 sm:mt-6" />
         <p className="font-salted -rotate-2 text-xl text-[var(--accent)]">alli kits</p>
         <h1 className="mt-1 text-[clamp(3rem,15vw,7rem)] font-black uppercase leading-[0.85] tracking-tighter">Lookbook</h1>

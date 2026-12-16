@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 import { HideOnHome } from "@/components/HideOnHome";
 import { AdobeFonts } from "@/components/AdobeFonts";
+import { ScrollMemory } from "@/components/ScrollToHash";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <AdobeFonts />
+        <ScrollMemory />
         <SiteHeader />
         {/* the header is fixed: every page but the homepage (whose hero runs under it) starts below it */}
         <HideOnHome>

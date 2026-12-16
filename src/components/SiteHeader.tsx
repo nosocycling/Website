@@ -30,7 +30,6 @@ export function SiteHeader() {
     const el = document.getElementById(href.slice(2));
     if (!el) return;
     e.preventDefault();
-    history.replaceState(null, "", href);
     el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { HOME_KITS, PIECES } from "@/data/home-kits";
-import { LOOKBOOK } from "@/data/lookbook";
 
 /*
  * Section 3 on the homepage: two kits and a pink tile to the whole lookbook. No JavaScript: on phones the kits are a row you swipe through (scroll snap),
@@ -57,10 +56,7 @@ export function LookbookTeaser() {
             className="flex aspect-[3/4] flex-col justify-between rounded-2xl bg-[var(--accent)] p-5 text-black transition hover:-rotate-1 hover:scale-[1.02]"
           >
             <span className="font-salted -rotate-3 text-2xl">no meh?</span>
-            <span>
-              <span className="block text-6xl font-black leading-none tracking-tighter">+{LOOKBOOK.length - TEASER_KITS.length}</span>
-              <span className="mt-2 block text-2xl font-black uppercase leading-none tracking-tighter">Alli Kits →</span>
-            </span>
+            <span className="block text-2xl font-black uppercase leading-none tracking-tighter">Alli Kits →</span>
           </Link>
         </li>
       </ul>
