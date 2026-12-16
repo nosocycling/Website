@@ -135,18 +135,37 @@ export default function DetailsPage() {
           Wieso es NOSO git
         </h2>
         <div className="mt-8 grid items-start gap-6 md:grid-cols-2">
-          {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP */}
-          <img
-            src="/about/founders-1170.webp"
-            srcSet="/about/founders-640.webp 640w, /about/founders-1170.webp 1170w"
-            sizes="(min-width: 768px) 480px, 100vw"
-            alt="Mick mit einer Banane im Mund und Tim auf dem Velo, dazu handgeschrieben: Darum hemmer NOSO gründet. Geili Designs, top Qualität, fairi Priise."
-            width={1170}
-            height={1463}
-            loading="lazy"
-            decoding="async"
-            className="w-full rounded-2xl bg-neutral-200"
-          />
+          {/* the photo with the hand-written lines on top (Salted, like on Instagram) */}
+          <figure className="relative overflow-hidden rounded-2xl bg-neutral-800">
+            {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP */}
+            <img
+              src="/about/founders-1170.webp"
+              srcSet="/about/founders-640.webp 640w, /about/founders-1170.webp 1170w"
+              sizes="(min-width: 768px) 480px, 100vw"
+              alt="Mick mit einer Banane im Mund und Tim auf ihren Velos, schwarz-weiss"
+              width={1170}
+              height={1755}
+              loading="lazy"
+              decoding="async"
+              className="w-full"
+            />
+            <figcaption aria-hidden className="font-salted pointer-events-none absolute inset-0 text-[#e8653f]">
+              <span className="absolute left-[8%] top-[6%] -rotate-3 text-[clamp(1.6rem,7.5vw,2.6rem)] leading-[0.95]">
+                darum hemmer
+                <br />
+                NOSO gründet
+              </span>
+              <span className="absolute left-[12%] top-[38%] text-[clamp(1.2rem,5vw,1.8rem)] text-white">Mick</span>
+              <span className="absolute left-[68%] top-[50%] text-[clamp(1.2rem,5vw,1.8rem)] text-white">Tim</span>
+              <span className="absolute bottom-[8%] right-[7%] -rotate-3 text-right text-[clamp(1.4rem,6.5vw,2.3rem)] leading-[0.95]">
+                geili Designs
+                <br />
+                top Qualität
+                <br />
+                fairi Priise
+              </span>
+            </figcaption>
+          </figure>
           <div>
             <PlaceholderBadge label="Text folgt" />
             <p className="mt-4 text-lg text-foreground/75">
