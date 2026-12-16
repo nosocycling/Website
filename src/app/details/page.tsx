@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 /*
  * Everything in detail, linked from the "Details" button under the second statement on the home page:
  * how ordering works, why Tim and Mick started NOSO, and the fabrics and details of every piece.
- * PLATZHALTER: founders photo and text, fabric texts and detail shots (zipper, fabric, grippers…) still to come.
+ * PLATZHALTER: founders photo and text, detail shots (zipper, fabric, pad…) still to come.
  */
 
 const STEPS = [
@@ -34,12 +34,48 @@ const STEPS = [
   },
 ];
 
-// PLATZHALTER: echte Stoff-Angaben pro Teil (Material, Gewicht, Passform) und passende Detail-Fotos
-const FABRICS: Record<Piece, { fabric: string; details: string[] }> = {
-  jersey: { fabric: "Stoff und Passform folgen.", details: ["Zipper", "Stoff", "Rückentaschen"] },
-  gilet: { fabric: "Stoff und Passform folgen.", details: ["Zipper", "Stoff", "Rücken"] },
-  jacket: { fabric: "Stoff und Passform folgen.", details: ["Zipper", "Stoff", "Ärmel"] },
-  bib: { fabric: "Stoff und Passform folgen.", details: ["Polster", "Träger", "Beinabschluss"] },
+// from the NOSO slides "Our Materials" (first drop); detail photos still to come (PLATZHALTER)
+const FABRICS: Record<Piece, { fabric: string[]; details: string[] }> = {
+  jersey: {
+    fabric: [
+      "Italienischer Stoff",
+      "YKK-Zipper",
+      "Nahtlose Ärmel",
+      "3 Rückentaschen und 1 Zippertasche",
+      "Aero-Schnitt",
+      "Trikots mit Sonnen-Emblem: komplett perforiert, für heisse Sommertage",
+    ],
+    details: ["Zipper", "Ärmel", "Rückentaschen"],
+  },
+  gilet: {
+    fabric: [
+      "Leichter, atmungsaktiver und wasserdichter 3-Lagen-Stoff aus Italien",
+      "Leichter, atmungsaktiver Mesh-Rücken",
+      "2-Wege-YKK-Zipper",
+      "Durchgehende Zipper-Abdeckung",
+      "3 Rückentaschen",
+    ],
+    details: ["Mesh-Rücken", "2-Wege-Zipper", "Rückentaschen"],
+  },
+  jacket: {
+    fabric: [
+      "Strapazierfähiger, wasserdichter, wärmender Stoff aus Italien",
+      "YKK-Vislon-Zipper",
+      "Durchgehende Zipper-Abdeckung",
+      "3 Rückentaschen und 1 Zippertasche",
+      "Rutschfestes Power-Band",
+    ],
+    details: ["Zipper", "Stoff", "Power-Band"],
+  },
+  bib: {
+    fabric: [
+      "Italienischer Stoff mit Anti-Rutsch",
+      "Roh geschnittener Beinabschluss mit Silikon innen",
+      "Atmungsaktive Mesh-Träger",
+      "High-Performance-Polster für lange Ausfahrten",
+    ],
+    details: ["Polster", "Mesh-Träger", "Beinabschluss"],
+  },
 };
 
 export default function DetailsPage() {
@@ -117,7 +153,7 @@ export default function DetailsPage() {
           Stoff & Details
         </h2>
         <div className="mt-2">
-          <PlaceholderBadge label="Stoffe & Detail-Fotos folgen" />
+          <PlaceholderBadge label="Detail-Fotos folgen" />
         </div>
         <div className="mt-10 space-y-16">
           {PIECES.map((p) => (
@@ -126,7 +162,14 @@ export default function DetailsPage() {
                 <h3 id={`piece-${p.id}`} className="text-3xl font-black uppercase tracking-tighter">{p.label}</h3>
                 <span className="font-salted text-2xl">CHF {p.price}</span>
               </div>
-              <p className="mt-3 max-w-lg text-foreground/65">{FABRICS[p.id].fabric}</p>
+              <ul className="mt-4 max-w-xl space-y-1.5 text-foreground/75">
+                {FABRICS[p.id].fabric.map((f) => (
+                  <li key={f} className="flex gap-2.5">
+                    <span aria-hidden className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
               {/* main photo plus detail shots: a swipeable row on phones */}
               <ul className="-mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
                 <li className="w-[62%] shrink-0 snap-center md:w-auto">
