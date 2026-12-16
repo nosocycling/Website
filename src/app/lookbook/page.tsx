@@ -123,14 +123,6 @@ export default function LookbookPage() {
               ))}
             </ul>
 
-            <div className="mt-5 flex px-5 md:px-0">
-              <Link
-                href="/members/kit-builder"
-                className="btn-hand ml-auto bg-[var(--accent)] px-6 py-2.5 text-black hover:opacity-80"
-              >
-                Kit zämestelle
-              </Link>
-            </div>
           </article>
         ))}
       </div>
