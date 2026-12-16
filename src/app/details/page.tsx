@@ -1,0 +1,156 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PIECES, type Piece } from "@/data/home-kits";
+import { BackHomeLink } from "@/components/ScrollToHash";
+import { ImagePlaceholder, PlaceholderBadge } from "@/components/Placeholder";
+
+export const metadata: Metadata = {
+  title: "Details",
+  description: "Wie NOSO funktioniert: Bestellfenster, Produktion auf Bestellung, Preise, die Stoffe pro Teil und wieso es NOSO gibt.",
+};
+
+/*
+ * Everything in detail, linked from the "Details" button under the second statement on the home page:
+ * how ordering works, why Tim and Mick started NOSO, and the fabrics and details of every piece.
+ * PLATZHALTER: founders photo and text, fabric texts and detail shots (zipper, fabric, grippers…) still to come.
+ */
+
+const STEPS = [
+  {
+    title: "Teil vo de Community wärde",
+    text: "Bestellen können nur Mitglieder: nach einem Group Ride oder auf Einladung von jemandem, der schon dabei ist.",
+  },
+  {
+    title: "Bestellfenster",
+    text: "Drei Bestellfenster pro Saison. Nur wenn eines offen ist, kannst du bestellen: Kit und Teile wählen, Grösse angeben, fertig.",
+  },
+  {
+    title: "Produktion",
+    text: "Produziert wird nur, was bestellt wurde. Keine Lagerware, keine Rabattschlacht, darum die fairen Preise.",
+  },
+  {
+    title: "Lieferung",
+    text: "Rund drei Wochen nach Schluss des Bestellfensters ist dein Kit da.",
+  },
+];
+
+// PLATZHALTER: echte Stoff-Angaben pro Teil (Material, Gewicht, Passform) und passende Detail-Fotos
+const FABRICS: Record<Piece, { fabric: string; details: string[] }> = {
+  jersey: { fabric: "Stoff und Passform folgen.", details: ["Zipper", "Stoff", "Rückentaschen"] },
+  gilet: { fabric: "Stoff und Passform folgen.", details: ["Zipper", "Stoff", "Rücken"] },
+  jacket: { fabric: "Stoff und Passform folgen.", details: ["Zipper", "Stoff", "Ärmel"] },
+  bib: { fabric: "Stoff und Passform folgen.", details: ["Polster", "Träger", "Beinabschluss"] },
+};
+
+export default function DetailsPage() {
+  return (
+    <div className="pb-20">
+      {/* intro */}
+      <section className="mx-auto max-w-5xl px-5 pt-4 sm:pt-8 md:pt-16">
+        <BackHomeLink className="-ml-2 inline-flex items-center gap-1.5 rounded-full px-2 py-2 text-sm font-semibold uppercase tracking-wide text-foreground/70 hover:text-foreground">
+          <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19 12H5M11 18l-6-6 6-6" />
+          </svg>
+          Zrugg
+        </BackHomeLink>
+        <p className="font-salted mt-4 -rotate-2 text-xl text-[var(--accent)] sm:mt-6">so gahts</p>
+        <h1 className="mt-1 text-[clamp(3rem,15vw,7rem)] font-black uppercase leading-[0.85] tracking-tighter">Details</h1>
+        <p className="mt-4 max-w-md text-lg text-foreground/70">
+          Wie NOSO funktioniert, wieso es uns gibt und was in jedem Teil steckt.
+        </p>
+      </section>
+
+      {/* 1 · how ordering works */}
+      <section aria-labelledby="ablauf" className="mx-auto mt-20 max-w-5xl px-5">
+        <h2 id="ablauf" className="text-[clamp(2.2rem,9vw,4.5rem)] font-black uppercase leading-[0.9] tracking-tighter">
+          So funktionierts
+        </h2>
+        <ol className="mt-8 grid gap-4 sm:grid-cols-2">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="rounded-2xl bg-neutral-100 p-5">
+              <span className="font-salted text-3xl text-[var(--accent)]">{i + 1}</span>
+              <h3 className="mt-1 text-xl font-black uppercase tracking-tight">{s.title}</h3>
+              <p className="mt-2 text-foreground/65">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+
+        {/* prices */}
+        <div className="mt-10 rounded-2xl bg-black p-5 text-white sm:p-8">
+          <p className="font-salted -rotate-1 text-2xl text-[var(--accent)]">jedes Design, gliche Priis</p>
+          <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {PIECES.map((p) => (
+              <li key={p.id}>
+                <span className="block text-sm font-bold uppercase tracking-wide text-white/60">{p.label}</span>
+                <span className="block text-4xl font-black tracking-tighter">CHF {p.price}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="mt-4 text-sm text-foreground/60">
+          Mehr Fragen?{" "}
+          <Link href="/faq" className="font-semibold text-foreground underline underline-offset-4">FAQ</Link>
+        </p>
+      </section>
+
+      {/* 2 · why we started NOSO */}
+      <section aria-labelledby="wieso" className="mx-auto mt-24 max-w-5xl px-5">
+        <h2 id="wieso" className="text-[clamp(2.2rem,9vw,4.5rem)] font-black uppercase leading-[0.9] tracking-tighter">
+          Wieso es NOSO git
+        </h2>
+        <div className="mt-8 grid items-start gap-6 md:grid-cols-2">
+          <ImagePlaceholder color="#e8548a" label="Foto Tim & Mick" className="aspect-[4/5] w-full rounded-2xl" />
+          <div>
+            <PlaceholderBadge label="Text folgt" />
+            <p className="mt-4 text-lg text-foreground/75">
+              Tim und Mick fahren selber Velo, und sie hat genervt, dass Velokleider so teuer sind und alle gleich aussehen. Also
+              haben sie ihre eigenen Kits gemacht: bunt, fair im Preis und nur für Leute, die mitfahren.
+            </p>
+            <p className="font-salted mt-6 -rotate-2 text-2xl text-[var(--accent)]">– Tim & Mick</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 3 · fabrics and details per piece */}
+      <section aria-labelledby="stoffe" className="mx-auto mt-24 max-w-5xl px-5">
+        <h2 id="stoffe" className="text-[clamp(2.2rem,9vw,4.5rem)] font-black uppercase leading-[0.9] tracking-tighter">
+          Stoff & Details
+        </h2>
+        <div className="mt-2">
+          <PlaceholderBadge label="Stoffe & Detail-Fotos folgen" />
+        </div>
+        <div className="mt-10 space-y-16">
+          {PIECES.map((p) => (
+            <article key={p.id} aria-labelledby={`piece-${p.id}`}>
+              <div className="flex items-baseline justify-between gap-3 border-b border-foreground/10 pb-3">
+                <h3 id={`piece-${p.id}`} className="text-3xl font-black uppercase tracking-tighter">{p.label}</h3>
+                <span className="font-salted text-2xl">CHF {p.price}</span>
+              </div>
+              <p className="mt-3 max-w-lg text-foreground/65">{FABRICS[p.id].fabric}</p>
+              {/* main photo plus detail shots: a swipeable row on phones */}
+              <ul className="-mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+                <li className="w-[62%] shrink-0 snap-center md:w-auto">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP */}
+                  <img src={p.image} alt={p.alt} loading="lazy" decoding="async" className="aspect-[3/4] w-full rounded-2xl bg-neutral-200 object-cover" />
+                </li>
+                {FABRICS[p.id].details.map((d) => (
+                  <li key={d} className="w-[62%] shrink-0 snap-center md:w-auto">
+                    <ImagePlaceholder color="#9aa3ad" label={d} className="aspect-[3/4] w-full rounded-2xl" />
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* on to the kits */}
+      <section className="mx-auto mt-24 max-w-5xl px-5 text-center">
+        <p className="font-salted -rotate-2 text-3xl">gnueg gläse?</p>
+        <Link href="/lookbook" className="font-salted mt-5 inline-block rounded-full bg-[var(--accent)] px-8 py-3 text-3xl text-black">
+          Zum Lookbook
+        </Link>
+      </section>
+    </div>
+  );
+}

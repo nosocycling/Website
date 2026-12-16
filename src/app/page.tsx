@@ -7,6 +7,8 @@ import { ScrollToHash } from "@/components/ScrollToHash";
 import { FriendsJoin } from "@/components/friends/FriendsJoin";
 import { NextRideDate } from "@/components/friends/NextRideDate";
 import { EndRide } from "@/components/friends/EndRide";
+import Link from "next/link";
+import { NosoLogoInline } from "@/components/brand/NosoLogo";
 
 export default function Home() {
   return (
@@ -45,6 +47,24 @@ export default function Home() {
 
       {/* 3 · Lookbook: drei Kits, Produktion, Katalog-Cover */}
       <LookbookTeaser />
+
+      {/* 3b · zweites Statement, gleicher Stil wie oben; "NOSO" ist das Logo in Pink. Darunter Details und Lookbook */}
+      <section id="statement" className="mx-auto max-w-5xl px-5 py-24 sm:py-36">
+        <h2 className="text-[clamp(2.6rem,11vw,6.5rem)] font-black uppercase leading-[0.9] tracking-tighter">
+          <NosoLogoInline /> en langwilige Rennvelo-Brand bruchemer nöd.
+        </h2>
+        <div className="mt-10 flex flex-wrap items-center gap-3">
+          <Link
+            href="/details"
+            className="font-salted rounded-full bg-white/85 px-6 py-2.5 text-2xl text-black shadow-sm ring-1 ring-black/10 backdrop-blur"
+          >
+            Details
+          </Link>
+          <Link href="/lookbook" className="font-salted rounded-full bg-[var(--accent)] px-6 py-2.5 text-2xl text-black">
+            Lookbook
+          </Link>
+        </div>
+      </section>
 
       {/* 4 · NOSO joinen */}
       <FriendsJoin date={<NextRideDate />} />
