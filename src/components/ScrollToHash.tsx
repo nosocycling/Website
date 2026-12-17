@@ -5,16 +5,31 @@ import { useEffect } from "react";
 
 /*
  * Where the home page starts.
- * - Opened by a link, typed in or reloaded: at the very top (the hero). The browser's own scroll restoration is off,
- *   otherwise phones reopen the page somewhere in the middle.
+ * - Opened by a link from outside, typed in or reloaded: always at the very top (the hero), also when the link has a
+ *   "#section" in it (old shared links like "/#join"). The browser's own scroll restoration is off, otherwise phones
+ *   reopen the page somewhere in the middle.
  * - Coming back with "Zrugg" from the lookbook (or the browser's back button): where you left the home page.
- * - Coming from another page with a link like "/#join": at that section (Next's own hash scroll runs before the long
+ * - Coming from another page of the site with a link like "/#join": at that section (Next's own hash scroll runs before the long
  *   page has its full height and lands too early). The hash is then taken out of the address again, so a reload or
  *   a shared link starts at the top.
  */
 
 const KEY_Y = "noso:home-y";
 const KEY_RETURN = "noso:home-return";
+
+/** set once the home page has been shown in this tab: later mounts come from navigating inside the site */
+let shownBefore = false;
+
+/** the home page was opened directly (link from outside, typed in, reload), not reached by a click on the site */
+function openedDirectly() {
+  if (shownBefore) return false;
+  const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  try {
+    return !nav || new URL(nav.name).pathname === location.pathname;
+  } catch {
+    return true;
+  }
+}
 
 /** call before going back to the home page: it then opens where it was left */
 export function markHomeReturn() {
@@ -28,8 +43,16 @@ export function ScrollMemory() {
   useEffect(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     const onPop = () => location.pathname === "/" && markHomeReturn();
+    // Safari can bring back a whole page from its cache (no reload, no React effects): the home page starts at the top
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted && location.pathname === "/") window.scrollTo({ top: 0, behavior: "instant" });
+    };
     window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    window.addEventListener("pageshow", onShow);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("pageshow", onShow);
+    };
   }, []);
   return null;
 }
@@ -45,10 +68,12 @@ export function BackHomeLink({ className, children }: { className?: string; chil
 
 export function ScrollToHash() {
   useEffect(() => {
-    const hash = decodeURIComponent(location.hash.slice(1));
+    const direct = openedDirectly();
+    const hash = direct ? "" : decodeURIComponent(location.hash.slice(1));
+    if (direct && location.hash) history.replaceState(history.state, "", location.pathname + location.search);
     let back = false;
     try {
-      back = sessionStorage.getItem(KEY_RETURN) === "1"; // cleared below, once the page has settled
+      back = !direct && sessionStorage.getItem(KEY_RETURN) === "1"; // cleared below, once the page has settled
     } catch {}
 
     let go: () => void;
@@ -67,6 +92,7 @@ export function ScrollToHash() {
     // repeat a few times while the page is still growing (images, fonts); stop as soon as the visitor scrolls
     let timers = [0, 50, 150, 350, 700].map((ms) => window.setTimeout(go, ms));
     const stop = () => {
+      if (!hash && !back) return; // the top is always enforced while the page settles
       timers.forEach(clearTimeout);
       timers = [];
     };
@@ -77,6 +103,7 @@ export function ScrollToHash() {
     let saving = false;
     const ready = window.setTimeout(() => {
       saving = true;
+      shownBefore = true;
       try {
         sessionStorage.removeItem(KEY_RETURN);
       } catch {}
