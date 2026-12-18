@@ -10,7 +10,7 @@ const TEASER_KITS = HOME_KITS.slice(0, 2);
 
 export function LookbookTeaser() {
   return (
-    <section id="lookbook" aria-labelledby="lookbook-title" className="py-20">
+    <section id="lookbook" aria-labelledby="lookbook-title" className="py-10 sm:py-16">
       <div className="mx-auto max-w-6xl px-5">
         <p className="font-salted rotate-2 text-xl text-[var(--accent)]">drum hemers selber gmacht</p>
         <h2 id="lookbook-title" className="mt-2 text-[clamp(2.5rem,11vw,5rem)] font-black uppercase leading-[0.9] tracking-tighter">

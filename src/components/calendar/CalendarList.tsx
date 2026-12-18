@@ -156,7 +156,7 @@ export function CalendarList() {
   }
 
   return (
-    <section id="kalender" aria-labelledby="kalender-title" className="mx-auto max-w-4xl px-5 py-20">
+    <section id="kalender" aria-labelledby="kalender-title" className="mx-auto max-w-4xl px-5 py-10 sm:py-16">
       <p className="font-salted -rotate-2 text-xl text-[var(--accent)]">chunsch mit?</p>
       <h2 id="kalender-title" className="mt-2 text-[clamp(2.5rem,11vw,5rem)] font-black uppercase leading-[0.9] tracking-tighter">
         Kalender

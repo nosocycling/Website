@@ -41,7 +41,7 @@ export function FriendsJoin({ date }: { date: ReactNode }) {
   }, []);
 
   return (
-    <section id="join" aria-labelledby="join-title" className="scroll-mt-16 overflow-hidden bg-white py-20">
+    <section id="join" aria-labelledby="join-title" className="scroll-mt-16 overflow-hidden bg-white py-10 sm:py-16">
       <div className="mx-auto max-w-6xl px-5">
         <h2
           id="join-title"
@@ -53,7 +53,7 @@ export function FriendsJoin({ date }: { date: ReactNode }) {
         <div className="mt-10 grid items-center gap-10 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
           <div>
             <p className="font-salted -rotate-2 text-2xl text-[var(--accent)] sm:text-3xl">vo Fründe für Fründe</p>
-            <p className={`${anton.className} mt-2 text-[clamp(2rem,4.4vw,3.6rem)] uppercase leading-[0.95]`}>
+            <p className={`${anton.className} mt-2 text-[clamp(2rem,4.4vw,3.6rem)] uppercase leading-[1.1]`}>
               Bstelle chasch nume öbis, wenn en Teil vo NOSO bisch.
             </p>
             <p className="mt-5 text-[clamp(1.05rem,1.5vw,1.3rem)] leading-snug">
