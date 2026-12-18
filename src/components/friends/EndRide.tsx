@@ -7,7 +7,7 @@ import { RIDER, RiderSticker, riderDriver } from "./rider";
 
 /*
  * The end of the home page, under the calendar. Scrolling on, the cyclist rides in from the left while the black
- * banner "Du bisch am Änd vo de Siite aacho" slides in from the right under him; both keep going until they are off
+ * banner "Du bisch am Endi vo de Siite aacho" slides in from the right under him; both keep going until they are off
  * screen. Scrolling further, the cyclist comes back from the right (mirrored), stops at the left edge and looks out
  * of the screen; above him "Immer no da? Lueg lieber eusi Kits ah.", under him a button to the lookbook.
  */
@@ -175,7 +175,7 @@ export function EndRide() {
           ref={bannerRef}
           className={`${anton.className} absolute left-0 top-0 whitespace-nowrap bg-black px-[0.45em] py-[0.12em] uppercase leading-[1.15] text-white will-change-transform`}
         >
-          Du bisch am Änd vo de Siite aacho
+          Du bisch am Endi vo de Siite aacho
         </div>
 
         {/* when he is back: the line above him, the lookbook button under him */}
